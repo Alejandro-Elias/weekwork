@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeekWork</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #0B1420;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .loader {
+            width: 38px;
+            height: 38px;
+            border: 4px solid #263747;
+            border-top-color: #35C98B;
+            border-radius: 50%;
+            animation: girar 0.8s linear infinite;
+        }
+
+        p {
+            margin-top: 18px;
+            color: #9BAAB8;
+            font-size: 14px;
+        }
+
+        @keyframes girar {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <img src="../public/icono.png" alt="icono loading" width="120" >
+    <h1>WeekWork</h1>
+    <div class="loader"></div>
+    <p>Preparando aplicación...</p>
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+import { useEffect, useState } from 'react';
+import Empleados from './Empleados';
+import Horarios from './Horarios';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { BotonesMenu } from './BotonesMenu';
+import { AltaEmpleado } from './AltaEmpleado';
+import Swal from 'sweetalert2';
+import withReactContent from 'sweetalert2-react-content';
+import { useActualizarStore } from './store/ActualizarStore';
+import { useEmpleadosStore } from './store/EmpleadosStore';
+
+const MySwal = withReactContent(Swal);
+
+export default function Home() {
+  const [configuracion, setConfiguracion] = useState('Horarios');
+
+  const actualizar = useActualizarStore((state) => state.actualizar);
+  const setActualizar = useActualizarStore((state) => state.setActualizar);
+
+  const empleados = useEmpleadosStore((state) => state.empleados);
+  const setEmpleados = useEmpleadosStore((state) => state.setEmpleados);
+
+  async function cargarEmpleados() {
+    try {
+      const resultado = await window.weekwork.obtenerEmpleados();
+
+      setEmpleados(resultado);
+    } catch (error) {
+      console.error('Error al cargar empleados:', error);
+    }
+  }
+
+  useEffect(() => {
+    cargarEmpleados();
+  }, [actualizar]);
+
+  function abrirFormulario() {
+    MySwal.fire({
+      title: 'Nuevo empleado',
+      html: <AltaEmpleado />,
+      showConfirmButton: false,
+      showCloseButton: true,
+      background: '#1e293b',
+      color: '#ffffff',
+      width: '900px',
+    });
+  }
+
+  return (
+    <div className="h-screen grid grid-cols-12 overflow-hidden">
+      <div className="col-span-2 border border-border p-4">
+        <img
+          className="m-auto"
+          src="../public/icono.png"
+          alt="Icono"
+          width={120}
+        />
+        <h1 className="text-center text-4xl font-bold mt-4">
+          Week<spam className=" text-primary">Work</spam>
+        </h1>
+
+        <div className="flex flex-col items-center">
+          <BotonesMenu
+            nombre="Empleados"
+            configuracion={configuracion}
+            icono="fa-user-group"
+            setConfiguracion={setConfiguracion}
+          />
+          <BotonesMenu
+            nombre="Horarios"
+            configuracion={configuracion}
+            icono="fa-clock"
+            setConfiguracion={setConfiguracion}
+          />
+        </div>
+      </div>
+      <div className="col-span-10 grid grid-rows-12 border border-border">
+        <div className="row-span-2 flex border border-border ">
+          <div className="w-1/2 flex flex-col  justify-center h-full pl-10 ">
+            <h2 className="text-5xl">Planificación Semanal</h2>
+            <p className="text-2xl text-muted mt-1 ">
+              Organizá los turnos de tus equipos
+            </p>
+          </div>
+          <div className="w-1/2 flex p-4">
+            <div className=" flex bg-panel w-full h-full border border-border rounded-2xl p-4">
+              <div className=" w-1/3 border-r-2 border-border h-full flex items-center justify-center gap-2 ">
+                <FontAwesomeIcon
+                  className="text-primary mb-1"
+                  size="3x"
+                  icon="fa-solid fa-user-group"
+                />
+                <div>
+                  <h2 className="text-2xl">{empleados.length}</h2>
+                  <p className="text-[14px]">Empleados</p>
+                </div>
+              </div>
+              <div className=" w-1/3 border-r-2 border-border h-full flex items-center justify-center gap-2 ">
+                <FontAwesomeIcon
+                  className="text-primary "
+                  size="3x"
+                  icon="fa-solid fa-clock"
+                />
+                <div>
+                  <h2 className="text-2xl">56h</h2>
+                  <p className="text-[14px]">Asignadas</p>
+                </div>
+              </div>
+              <div className=" w-1/3 h-full flex items-center justify-center gap-2">
+                <FontAwesomeIcon
+                  className="text-primary mt-1 "
+                  size="3x"
+                  icon="fa-solid fa-calendar-days"
+                />
+                <div>
+                  <h2 className="text-2xl">14</h2>
+                  <p className="text-[14px]">Turnos</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className=" gap-4 row-span-10 h-[84vh] grid grid-cols-10 border border-border p-[4vh]">
+          <div className="col-span-2 min-h-0">
+            <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
+              {configuracion === 'Empleados' ? (
+                <div>
+                <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                  <FontAwesomeIcon
+                    className="text-primary mb-1"
+                    size="3x"
+                    icon="fa-solid fa-user-group"
+                  />
+                  <h2 className="text-2xl">Empleados</h2>
+                </div>
+
+                <div className="flex justify-center p-4 shrink-0">
+                  <button
+                    onClick={abrirFormulario}
+                    className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold"
+                  >
+                    Crear Nuevo
+                  </button>
+                </div>
+
+                <div className="flex-1 min-h-0 overflow-y-auto">
+                  {empleados.map((empleado) => (
+                    <div
+                      key={empleado.id}
+                      className="flex flex-col items-center mt-2"
+                    >
+                      <button className="w-40 bg-secondary rounded-2xl p-2 truncate text-[18px]">
+                        {empleado.nombre}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              ) : configuracion === 'Horarios' ? (
+                <div>
+                  <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                  <FontAwesomeIcon
+                    className="text-primary mb-1"
+                    size="3x"
+                    icon="fa-solid fa-clock"
+                  />
+                  <h2 className="text-2xl">Horarios</h2>
+                </div>
+                </div>
+              ) : null}
+              
+            </div>
+          </div>
+          <div className="col-span-8 ">
+            <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh]  overflow-hidden ">
+              {configuracion === 'Empleados' ? (
+                <Empleados />
+              ) : configuracion === 'Horarios' ? (
+                <Horarios />
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

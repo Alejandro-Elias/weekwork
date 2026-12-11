@@ -1,0 +1,139 @@
+import { app, BrowserWindow, ipcMain } from 'electron';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PrismaClient } from '../generated/prisma/client.ts';
+import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
+import { cargarSeed } from '../prisma/seed.js';
+import {
+  obtenerEmpleados,
+  crearEmpleado,
+  modificarEmpleado,
+  borrarEmpleado,
+} from './../controllers/empleadosControllers.js';
+
+const adapter = new PrismaBetterSqlite3({
+  url: 'file:./database/gestion_horarios.db',
+});
+
+const prisma = new PrismaClient({ adapter });
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+let ventana;
+let ventanaLoading;
+
+function crearVentana() {
+  ventana = new BrowserWindow({
+    width: 1200,
+    height: 600,
+    minWidth: 1200,
+    minHeight: 600,
+    backgroundColor: '#0B1420',
+    title: 'WeekWork',
+    icon: path.join(__dirname, 'icon.png'),
+    show: false,
+    webPreferences: {
+      devTools: true,
+      preload: path.join(__dirname, 'preload.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+
+  //ventana.removeMenu();
+  ventana.maximize();
+
+  ventana.once('ready-to-show', () => {
+    ventana.show();
+
+    if (ventanaLoading && !ventanaLoading.isDestroyed()) {
+      ventanaLoading.close();
+    }
+  });
+
+  if (app.isPackaged) {
+    ventana.loadFile(path.join(__dirname, '../dist/index.html'));
+  } else {
+    ventana.loadURL('http://localhost:5173');
+  }
+
+  ventana.webContents.on('did-fail-load', (event, codigo, descripcion, url) => {
+    console.error('Error al cargar la ventana:', {
+      codigo,
+      descripcion,
+      url,
+    });
+  });
+}
+
+function crearLoading() {
+  ventanaLoading = new BrowserWindow({
+    width: 900,
+    height: 600,
+    resizable: false,
+    frame: false,
+    center: true,
+    backgroundColor: '#0B1420',
+  });
+
+  return ventanaLoading.loadFile(path.join(__dirname, 'loading.html'));
+}
+
+app.whenReady().then(async () => {
+  ipcMain.handle('app:version', () => app.getVersion());
+
+  ipcMain.handle('empleados:obtener', async () => {
+    return await obtenerEmpleados(prisma);
+  });
+
+  ipcMain.handle('empleados:crear', async (event, datos) => {
+    return await crearEmpleado(prisma, datos);
+  });
+
+  ipcMain.handle('empleados:modificar', async (event, datos) => {
+    return await modificarEmpleado(prisma, datos);
+  });
+
+  ipcMain.handle('empleados:borrar', async (event, id) => {
+    return await borrarEmpleado(prisma, id);
+  });
+
+  if (process.argv.includes('--seed')) {
+    try {
+      await cargarSeed(prisma);
+    } catch (error) {
+      console.error('Error al ejecutar el seed:', error);
+    } finally {
+      await prisma.$disconnect();
+      app.quit();
+    }
+
+    return;
+  }
+
+  await crearLoading();
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await prisma.$connect();
+  crearVentana();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      crearVentana();
+    }
+  });
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('\n========== PROMESA SIN CAPTURAR ==========');
+  console.error(reason);
+  console.error(reason?.stack);
+  console.error('==========================================\n');
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fondos */
+  --color-app: #0B1420;
+  --color-panel: #111F2E;
+  --color-surface: #1B2B3C;
+  --color-border: #2A3D50;
+
+  /* Identidad WeekWork */
+  --color-primary: #19C6C2;
+  --color-secondary: #3185E8;
+
+  /* Colores complementarios */
+  --color-purple: #8B68E8;
+  --color-orange: #F28B45;
+
+  /* Textos */
+  --color-text: #E8EEF5;
+  --color-muted: #94A8BC;
+
+  /* Estados */
+  --color-success: #35C98A;
+  --color-warning: #F2B84B;
+  --color-danger: #EF6262;
+}
+
+:root {
+  /* Fondos */
+  --color-bg: #0B1420;
+  --color-panel: #111F2E;
+  --color-surface: #1B2B3C;
+  --color-border: #2A3D50;
+
+  /* Identidad WeekWork */
+  --color-primary: #19C6C2;
+  --color-secondary: #3185E8;
+
+  /* Complementarios */
+  --color-purple: #8B68E8;
+  --color-orange: #F28B45;
+
+  /* Textos */
+  --color-text: #E8EEF5;
+  --color-text-muted: #94A8BC;
+
+  /* Estados */
+  --color-success: #35C98A;
+  --color-warning: #F2B84B;
+  --color-danger: #EF6262;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--sans);
+}
+
+.swal2-popup {
+  width: min(600px, 90vw);
+  border-radius: 16px;
+}
+
+html,
+body,
+#root {
+  width: 100wh;
+  height: dvh;
+  margin: 0;
+  overflow: hidden;
+}

@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project name="Sqlite" database="Sqlite" id="7a226349-c1b4-40d8-b556-62d52033c4c3" >
+	<schema name="Default" >
+		<table name="administradores" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="nombre" type="TEXT" mandatory="y" />
+			<column name="password_hash" type="TEXT" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_administradores" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="unq_administradores" unique="UNIQUE_KEY" >
+				<column name="nombre" />
+			</index>
+		</table>
+		<table name="auditoria" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="id_administrador" type="INTEGER" mandatory="y" />
+			<column name="registro" type="TEXT" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_auditoria" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="idx_auditoria_id_administrador" unique="NORMAL" >
+				<column name="id_administrador" />
+			</index>
+			<constraint name="CK_auditoria" type="CHECK" options="" >
+				<string><![CDATA[json_valid(registro)]]></string>
+			</constraint>
+			<fk name="fk_auditoria" to_schema="Default" to_table="administradores" options="" >
+				<fk_column name="id_administrador" pk="id" />
+			</fk>
+		</table>
+		<table name="contenedores" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="id_tarjeta" type="INTEGER" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_contenedores" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="uq_contenedores_id_tarjeta" unique="UNIQUE_KEY" >
+				<column name="id_tarjeta" />
+			</index>
+			<fk name="fk_contenedores" to_schema="Default" to_table="tarjetas" options="" >
+				<fk_column name="id_tarjeta" pk="id" />
+			</fk>
+		</table>
+		<table name="dias" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="nombre" type="TEXT" mandatory="y" />
+			<column name="orden" type="INTEGER" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_dias" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="unq_dias_orden" unique="UNIQUE_KEY" >
+				<column name="orden" />
+			</index>
+		</table>
+		<table name="empleados" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="nombre" type="TEXT" mandatory="y" />
+			<column name="horasSemanales" type="INTEGER" mandatory="y" >
+				<defo><![CDATA[0]]></defo>
+			</column>
+			<column name="modulos" type="INTEGER" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_empleados" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+		</table>
+		<table name="empleados_tarjetas" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="id_empleado" type="INTEGER" mandatory="y" />
+			<column name="id_tarjeta" type="INTEGER" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_empleados_tarjetas" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="uq_empleados_tarjetas" unique="UNIQUE_KEY" >
+				<column name="id_empleado" />
+				<column name="id_tarjeta" />
+			</index>
+			<index name="idx_empleados_tarjetas_id_tarjeta" unique="NORMAL" >
+				<column name="id_tarjeta" />
+			</index>
+			<fk name="fk_empleados_tarjetas" to_schema="Default" to_table="empleados" options="" >
+				<fk_column name="id_empleado" pk="id" />
+			</fk>
+			<fk name="fk_empleados_tarjetas_0" to_schema="Default" to_table="tarjetas" options="" >
+				<fk_column name="id_tarjeta" pk="id" />
+			</fk>
+		</table>
+		<table name="horarios" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="horarioEntrada" type="TEXT" mandatory="y" />
+			<column name="horarioSalida" type="TEXT" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_horarios" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+		</table>
+		<table name="horarios_empleados" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="id_horario" type="INTEGER" mandatory="y" />
+			<column name="id_empleado" type="INTEGER" mandatory="y" />
+			<column name="id_dia" type="INTEGER" mandatory="y" />
+			<column name="id_semana" type="INTEGER" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_horarios_empleados" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="idx_horarios_empleados_id_horario" unique="NORMAL" >
+				<column name="id_horario" />
+			</index>
+			<index name="idx_horarios_empleados_id_empleado" unique="NORMAL" >
+				<column name="id_empleado" />
+			</index>
+			<index name="idx_horarios_empleados_id_dia" unique="NORMAL" >
+				<column name="id_dia" />
+			</index>
+			<index name="idx_horarios_empleados_id_semana" unique="NORMAL" >
+				<column name="id_semana" />
+			</index>
+			<fk name="fk_horarios_empleados" to_schema="Default" to_table="horarios" options="" >
+				<fk_column name="id_horario" pk="id" />
+			</fk>
+			<fk name="fk_horarios_empleados_0" to_schema="Default" to_table="empleados" options="" >
+				<fk_column name="id_empleado" pk="id" />
+			</fk>
+			<fk name="fk_horarios_empleados_1" to_schema="Default" to_table="dias" options="" >
+				<fk_column name="id_dia" pk="id" />
+			</fk>
+			<fk name="fk_horarios_empleados_2" to_schema="Default" to_table="semana" options="" >
+				<fk_column name="id_semana" pk="id" />
+			</fk>
+		</table>
+		<table name="semana" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="numeroSemana" type="INTEGER" mandatory="y" />
+			<column name="anio" type="INTEGER" mandatory="y" />
+			<column name="registro" type="TEXT" />
+			<column name="fechaInicio" type="TEXT" mandatory="y" />
+			<column name="fechaFin" type="TEXT" mandatory="y" />
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_semana" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+			<index name="uq_semana" unique="UNIQUE_KEY" >
+				<column name="anio" />
+				<column name="numeroSemana" />
+			</index>
+			<constraint name="CK_semana" type="CHECK" options="" >
+				<string><![CDATA[registro IS NULL OR json_valid(registro)]]></string>
+			</constraint>
+		</table>
+		<table name="tarjetas" >
+			<column name="id" type="INTEGER" mandatory="y" >
+				<identity><![CDATA[AUTOINCREMENT]]></identity>
+			</column>
+			<column name="created_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="TEXT" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_tarjetas" unique="PRIMARY_KEY" >
+				<column name="id" />
+			</index>
+		</table>
+		<trigger name="trg_administradores_updated_at" table="administradores" id="30553658-758e-4c38-a902-8c77a3a919f7" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_administradores_updated_at
+AFTER UPDATE ON administradores
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE administradores
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_contenedores_updated_at" table="contenedores" id="7da096ef-c9cc-4898-8bff-776321bed909" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_contenedores_updated_at
+AFTER UPDATE ON contenedores
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE contenedores
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_dias_updated_at" table="dias" id="06627bb0-41c5-4d76-89c7-15411f1f4df7" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_dias_updated_at
+AFTER UPDATE ON dias
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE dias
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_empleados_tarjetas_updated_at" table="empleados_tarjetas" id="c1c873c9-4b65-4d4c-a733-b7129e021f88" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_empleados_tarjetas_updated_at
+AFTER UPDATE ON empleados_tarjetas
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE empleados_tarjetas
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_empleados_updated_at" table="empleados" id="7fbdd850-a4bb-44d4-878c-b9fd9b7b6c70" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_empleados_updated_at
+AFTER UPDATE ON empleados
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE empleados
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_horarios_empleados_updated_at" table="horarios_empleados" id="0bcb2985-90cf-43a9-828e-beecd91ea2a6" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_horarios_empleados_updated_at
+AFTER UPDATE ON horarios_empleados
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE horarios_empleados
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_horarios_updated_at" table="horarios" id="5ea145b9-ba08-4a84-bec7-57bef6ee97f5" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_horarios_updated_at
+AFTER UPDATE ON horarios
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE horarios
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_semana_updated_at" table="semana" id="8937dd32-d139-4222-8992-4d18dc833787" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_semana_updated_at
+AFTER UPDATE ON semana
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE semana
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+		<trigger name="trg_tarjetas_updated_at" table="tarjetas" id="8fb78020-135c-49d8-9e3f-3cae7fd4a8d1" isSystem="false" >
+			<string><![CDATA[CREATE TRIGGER trg_tarjetas_updated_at
+AFTER UPDATE ON tarjetas
+FOR EACH ROW
+WHEN NEW.updated_at = OLD.updated_at
+BEGIN
+    UPDATE tarjetas
+       SET updated_at = CURRENT_TIMESTAMP
+     WHERE id = NEW.id;
+END]]></string>
+		</trigger>
+	</schema>
+	<diagram_group name="Default" id="0f80e3d1-f38f-4d5b-89eb-a8b46bc59e5e" >
+		<diagram name="Main Diagram" id="3b882b81-60a2-4367-8c64-ee27c82d1043" show_relation="columns" >
+			<entity schema="Default" name="administradores" color="BED3F4" x="57" y="95" />
+			<entity schema="Default" name="auditoria" color="BED3F4" x="323" y="95" />
+			<entity schema="Default" name="contenedores" color="C7F4BE" x="95" y="437" />
+			<entity schema="Default" name="dias" color="F4DDBE" x="665" y="95" />
+			<entity schema="Default" name="empleados" color="C7F4BE" x="57" y="684" />
+			<entity schema="Default" name="empleados_tarjetas" color="C7F4BE" x="342" y="684" />
+			<entity schema="Default" name="horarios" color="F4DDBE" x="912" y="95" />
+			<entity schema="Default" name="horarios_empleados" color="F4DDBE" x="646" y="361" />
+			<entity schema="Default" name="semana" color="F4DDBE" x="912" y="361" />
+			<entity schema="Default" name="tarjetas" color="C7F4BE" x="342" y="437" />
+			<group name="administradores" color="ECF0F7" >
+				<entity schema="Default" name="administradores" />
+				<entity schema="Default" name="auditoria" />
+			</group>
+			<group name="horarios_empleados" color="F7F2EC" >
+				<entity schema="Default" name="dias" />
+				<entity schema="Default" name="horarios" />
+				<entity schema="Default" name="horarios_empleados" />
+				<entity schema="Default" name="semana" />
+			</group>
+			<group name="tarjetas" color="EEF7EC" >
+				<entity schema="Default" name="contenedores" />
+				<entity schema="Default" name="empleados" />
+				<entity schema="Default" name="empleados_tarjetas" />
+				<entity schema="Default" name="tarjetas" />
+			</group>
+		</diagram>
+		<diagram name="~Diagram with Sample Tools" id="234f22d4-2107-4c46-b0f6-cd2aa5d09abc" show_column_type="y" show_relation="columns" >
+			<entity schema="Default" name="administradores" color="BED3F4" x="57" y="57" />
+			<entity schema="Default" name="auditoria" color="BED3F4" x="361" y="57" />
+			<entity schema="Default" name="contenedores" color="C7F4BE" x="114" y="399" />
+			<entity schema="Default" name="dias" color="F4DDBE" x="760" y="57" />
+			<entity schema="Default" name="empleados" color="C7F4BE" x="57" y="646" />
+			<entity schema="Default" name="empleados_tarjetas" color="C7F4BE" x="380" y="646" />
+			<entity schema="Default" name="horarios" color="F4DDBE" x="1026" y="57" />
+			<entity schema="Default" name="horarios_empleados" color="F4DDBE" x="722" y="323" />
+			<entity schema="Default" name="semana" color="F4DDBE" x="1026" y="323" />
+			<entity schema="Default" name="tarjetas" color="C7F4BE" x="380" y="399" />
+			<script name="SQL Editor" id="b9b70e75-50a9-4e79-8af7-fe1056ea6855" language="SQL" >
+				<string><![CDATA[SELECT
+	id, id_horario, id_empleado, id_dia, id_semana, created_at, updated_at
+FROM
+	horarios_empleados s;]]></string>
+			</script>
+			<browser id="b4fae510-5845-48c6-94a5-26942177b402" name="Relational Data Editor" confirm_updates="y" >
+				<browse_table schema="Default" entity="horarios_empleados" fk_out="n" x="20" y="20" width="270" height="-60" >
+					<browse_table schema="Default" entity="empleados" fk="fk_horarios_empleados_0" fk_out="n" x="310" y="20" width="500" height="350" record_view="y" >
+						<browse_table schema="Default" entity="empleados_tarjetas" fk="fk_empleados_tarjetas" fk_out="y" x="830" y="20" width="500" height="350" />
+					</browse_table>
+				</browse_table>
+			</browser>
+			<query id="878ec833-c9a2-48ab-9974-105f6c7e28fa" name="Query Builder" >
+				<query_table schema="Default" name="horarios_empleados" alias="he" x="57" y="57" main_table="y" >
+					<column name="id" />
+					<column name="id_horario" />
+					<column name="id_empleado" />
+					<column name="id_dia" />
+					<column name="id_semana" />
+					<column name="created_at" />
+					<column name="updated_at" />
+					<query_table schema="Default" name="empleados" alias="e" x="323" y="57" fk="fk_horarios_empleados_0" type="Inner Join" join_columns="id=id_empleado" >
+						<column name="id" />
+						<column name="nombre" />
+						<column name="horasSemanales" />
+						<column name="modulos" />
+						<column name="created_at" />
+						<column name="updated_at" />
+						<query_table schema="Default" name="empleados_tarjetas" alias="et" x="589" y="57" fk="fk_empleados_tarjetas" type="Inner Join" join_columns="id_empleado=id" >
+							<column name="id" />
+							<column name="id_empleado" />
+							<column name="id_tarjeta" />
+							<column name="created_at" />
+							<column name="updated_at" />
+						</query_table>
+					</query_table>
+				</query_table>
+			</query>
+		</diagram>
+	</diagram_group>
+</project>
