@@ -1,13 +1,18 @@
+
 import { useDraggable } from "@dnd-kit/react";
 
-export default function Tarjeta({ id, nombre }) {
+export default function Tarjeta({ id, nombre, activa = true }) {
 
     const { ref } = useDraggable({
-        id: id
+        id,
+        disabled: !activa
     });
 
     return (
-        <div ref={ref} className="tarjeta border-2 rounded-md w-19 cursor-pointer">
+        <div
+            ref={ref}
+            className="w-40 h-10 bg-purple rounded-2xl p-2 truncate text-[18px] flex justify-center border border-border"
+        >
             {nombre}
         </div>
     );

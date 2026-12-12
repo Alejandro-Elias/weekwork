@@ -8,6 +8,7 @@ export default function Horarios() {
   const [horaEntrada, setHoraEntrada] = useState('');
   const [horaSalida, sethHoraSalida] = useState('');
   const [cantidadEmpleados, setCantidadEmpleados] = useState(0);
+  const [idTarjeta, setIdTarjeta] = useState('horario-0');
   const [horarios, setHorarios] = useState(() => {
     const horariosGuardados = localStorage.getItem('horarios');
     return horariosGuardados ? JSON.parse(horariosGuardados) : [];
@@ -19,7 +20,6 @@ export default function Horarios() {
 
   const [fecha, setFecha] = useState('');
   const [fechaFinal, setFechaFinal] = useState('');
-  const [idTarjeta, setIdTarjeta] = useState('horario-0');
   const [textoTarjeta, setTextoTarjeta] = useState('Arrastre Aqui');
   const [horariosAsignados, setHorariosAsignados] = useState(() => {
     const asignacionesGuardadas = localStorage.getItem('horariosAsignados');
@@ -192,18 +192,6 @@ export default function Horarios() {
           setHorariosAsignados(actualizar);
         }}
       >
-        <Contenedor id="horario-0">
-          {idTarjeta === 'horario-0' &&
-            empleados.map((empleado, index) => {
-              return (
-                <Tarjeta
-                  key={empleado.nombre + index}
-                  id={empleado.id}
-                  nombre={empleado.nombre}
-                />
-              );
-            })}
-        </Contenedor>
 
         <div className="flex items-center gap-2 mt-10 ml-6">
           <p>Horario 08:30 - 12:30</p>

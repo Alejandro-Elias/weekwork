@@ -8,11 +8,14 @@ import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import { useActualizarStore } from './store/ActualizarStore';
 import { useEmpleadosStore } from './store/EmpleadosStore';
+import Contenedor from './Contenedor';
+import Tarjeta from './Tarjeta';
 
 const MySwal = withReactContent(Swal);
 
 export default function Home() {
   const [configuracion, setConfiguracion] = useState('Horarios');
+  const [idTarjeta, setIdTarjeta] = useState('horario-0');
 
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
@@ -125,50 +128,87 @@ export default function Home() {
             <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
               {configuracion === 'Empleados' ? (
                 <div>
-                <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
-                  <FontAwesomeIcon
-                    className="text-primary mb-1"
-                    size="3x"
-                    icon="fa-solid fa-user-group"
-                  />
-                  <h2 className="text-2xl">Empleados</h2>
-                </div>
+                  <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                    <FontAwesomeIcon
+                      className="text-primary mb-1"
+                      size="3x"
+                      icon="fa-solid fa-user-group"
+                    />
+                    <h2 className="text-2xl">Empleados</h2>
+                  </div>
 
-                <div className="flex justify-center p-4 shrink-0">
-                  <button
-                    onClick={abrirFormulario}
-                    className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold"
-                  >
-                    Crear Nuevo
-                  </button>
-                </div>
-
-                <div className="flex-1 min-h-0 overflow-y-auto">
-                  {empleados.map((empleado) => (
-                    <div
-                      key={empleado.id}
-                      className="flex flex-col items-center mt-2"
+                  <div className="flex justify-center p-4 shrink-0">
+                    <button
+                      onClick={abrirFormulario}
+                      className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold"
                     >
-                      <button className="w-40 bg-secondary rounded-2xl p-2 truncate text-[18px]">
-                        {empleado.nombre}
-                      </button>
-                    </div>
-                  ))}
+                      Crear Nuevo
+                    </button>
+                  </div>
+
+                  <div className="flex-1 min-h-0 overflow-y-auto">
+                    {empleados.map((empleado) => (
+                      <div
+                        key={empleado.id}
+                        className="flex flex-col items-center mt-2"
+                      >
+                        <button className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]">
+                          {empleado.nombre}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
               ) : configuracion === 'Horarios' ? (
                 <div>
                   <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
-                  <FontAwesomeIcon
-                    className="text-primary mb-1"
-                    size="3x"
-                    icon="fa-solid fa-clock"
-                  />
-                  <h2 className="text-2xl">Horarios</h2>
-                </div>
+                    <FontAwesomeIcon
+                      className="text-primary mb-1"
+                      size="3x"
+                      icon="fa-solid fa-clock"
+                    />
+                    <h2 className="text-2xl">Horarios</h2>
+                  </div>
+
+                  <div className="flex flex-col items-center">
+                    <button
+                      onClick={abrirFormulario}
+                      className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold mt-4 mb-6"
+                    >
+                      Crear Nuevo
+                    </button>
+
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                      <Contenedor id="horario-0">
+                        {idTarjeta === 'horario-0' &&
+                          empleados.map((empleado) => (
+                            <div
+                              key={empleado.id}
+                              className="relative w-40 h-10"
+                            >
+                              {Array.from(
+                                { length: empleado.modulos },
+                                (_, index) => (
+                                  <div
+                                    key={`${empleado.id}-${index}`}
+                                    className="absolute top-0 left-0"
+                                    style={{ zIndex: empleado.modulos - index }}
+                                  >
+                                    <Tarjeta
+                                      id={`${empleado.id}-modulo-${index}`}
+                                      nombre={empleado.nombre}
+                                      activa={index === 0}
+                                    />
+                                  </div>
+                                ),
+                              )}
+                            </div>
+                          ))}
+                      </Contenedor>
+                    </div>
+                  </div>
                 </div>
               ) : null}
-              
             </div>
           </div>
           <div className="col-span-8 ">
