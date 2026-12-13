@@ -106,62 +106,7 @@ export default function Horarios() {
           value={fechaFinal}
         />
       </div>
-      <div className="w-full flex justify-center">
-        <div className="flex w-full px-10 justify-between mb-2">
-          <select
-            onChange={(e) => setDia(e.target.value)}
-            name=""
-            id=""
-            value={dia}
-          >
-            <option value="">Seleccionar dia</option>
-            <option value="Lunes">Lunes</option>
-            <option value="Martes">Martes</option>
-            <option value="Miercoles">Miercoles</option>
-            <option value="Jueves">Jueves</option>
-            <option value="Viernes">Viernes</option>
-            <option value="Sabado">Sabado</option>
-            <option value="Domingo">Domingo</option>
-          </select>
-          <label className="w-1/5" htmlFor="">
-            Entrada:{' '}
-            <input
-              onChange={(e) => setHoraEntrada(e.target.value)}
-              type="time"
-              className="w-1/2"
-              value={horaEntrada}
-            />
-          </label>
-          <label className="w-1/5" htmlFor="">
-            Salida:{' '}
-            <input
-              onChange={(e) => sethHoraSalida(e.target.value)}
-              type="time"
-              className="w-1/2"
-              value={horaSalida}
-            />
-          </label>
-          <div className="flex w-1/5">
-            <label className="" htmlFor="">
-              Cant. Empleados:{' '}
-              <input
-                onChange={(e) => setCantidadEmpleados(e.target.value)}
-                type="number"
-                className="border-2 w-1/4"
-                value={cantidadEmpleados}
-              />
-            </label>
-          </div>
-          <div className="w-1/ 5">
-            <button
-              onClick={handleAgregar}
-              className="border rounded-md px-2 cursor-pointer"
-            >
-              Agregar
-            </button>
-          </div>
-        </div>
-      </div>
+      
       <DragDropProvider
         onDragEnd={(event) => {
           const { source, target } = event.operation;

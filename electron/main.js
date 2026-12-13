@@ -10,6 +10,8 @@ import {
   modificarEmpleado,
   borrarEmpleado,
 } from './../controllers/empleadosControllers.js';
+import { crearHorarios } from './../controllers/horariosControllers.js';
+import { obtenerDias } from './../controllers/diasControllers.js'
 
 const adapter = new PrismaBetterSqlite3({
   url: 'file:./database/gestion_horarios.db',
@@ -98,6 +100,14 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('empleados:borrar', async (event, id) => {
     return await borrarEmpleado(prisma, id);
+  });
+
+  ipcMain.handle('horarios:crear', async (event, datos) => {
+    return await crearHorarios(prisma, datos);
+  });
+
+  ipcMain.handle('dias:obtener', async () => {
+    return await obtenerDias(prisma);
   });
 
   if (process.argv.includes('--seed')) {

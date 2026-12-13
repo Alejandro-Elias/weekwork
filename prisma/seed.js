@@ -2,13 +2,13 @@
 export async function cargarSeed(prisma) {
   console.log('Limpiando datos anteriores...');
 
-  // Borramos primero las tablas que dependen de otras.
-  await prisma.auditoria.deleteMany();
+  // Eliminar primero las relaciones dependientes.
   await prisma.horarios_empleados.deleteMany();
-  await prisma.empleados_tarjetas.deleteMany();
+  await prisma.auditoria.deleteMany();
   await prisma.contenedores.deleteMany();
+  await prisma.empleados_tarjetas.deleteMany();
 
-  // Después borramos los registros principales.
+  // Eliminar los registros principales.
   await prisma.tarjetas.deleteMany();
   await prisma.horarios.deleteMany();
   await prisma.empleados.deleteMany();
@@ -18,7 +18,7 @@ export async function cargarSeed(prisma) {
 
   console.log('Cargando datos de prueba...');
 
-  // Días de la semana
+  // Días de la semana.
   const nombresDias = [
     'Lunes',
     'Martes',
@@ -42,7 +42,7 @@ export async function cargarSeed(prisma) {
     dias.push(dia);
   }
 
-  // Empleados
+  // Empleados.
   const datosEmpleados = [
     { nombre: 'Ana García', horas: 8 },
     { nombre: 'Carlos López', horas: 12 },
@@ -51,6 +51,7 @@ export async function cargarSeed(prisma) {
   ];
 
   const empleados = [];
+  const tarjetasPorEmpleado = [];
 
   for (const datos of datosEmpleados) {
     const empleado = await prisma.empleados.create({
@@ -62,31 +63,29 @@ export async function cargarSeed(prisma) {
     });
 
     empleados.push(empleado);
+
+    // Crear una tarjeta por módulo del empleado.
+    const tarjetasEmpleado = [];
+
+    for (let i = 0; i < empleado.modulos; i++) {
+      const tarjeta = await prisma.tarjetas.create({
+        data: {},
+      });
+
+      await prisma.empleados_tarjetas.create({
+        data: {
+          id_empleado: empleado.id,
+          id_tarjeta: tarjeta.id,
+        },
+      });
+
+      tarjetasEmpleado.push(tarjeta);
+    }
+
+    tarjetasPorEmpleado.push(tarjetasEmpleado);
   }
 
-  // Horarios disponibles
-  const rangosHorarios = [
-    ['08:00', '12:00'],
-    ['12:00', '16:00'],
-    ['16:00', '20:00'],
-    ['08:00', '16:00'],
-    ['16:00', '20:00'],
-  ];
-
-  const horarios = [];
-
-  for (const [horarioEntrada, horarioSalida] of rangosHorarios) {
-    const horario = await prisma.horarios.create({
-      data: {
-        horarioEntrada,
-        horarioSalida,
-      },
-    });
-
-    horarios.push(horario);
-  }
-
-  // Semana de prueba: 7 al 13 de diciembre de 2026
+  // Semana de prueba: 7 al 13 de diciembre de 2026.
   const semana = await prisma.semana.create({
     data: {
       numeroSemana: 50,
@@ -100,55 +99,96 @@ export async function cargarSeed(prisma) {
     },
   });
 
-  // Una tarjeta y un contenedor por módulo de cada empleado
-  for (const empleado of empleados) {
-    for (let i = 0; i < empleado.modulos; i++) {
-      const tarjeta = await prisma.tarjetas.create({
-        data: {},
-      });
+  // Configuración de horarios.
+  // cantidadEmpleados determina cuántos contenedores se crean.
+  const configuracionHorarios = [
+    { dia: 0, entrada: '08:00', salida: '12:00', cantidad: 2 },
+    { dia: 0, entrada: '12:00', salida: '16:00', cantidad: 2 },
+    { dia: 1, entrada: '08:00', salida: '12:00', cantidad: 2 },
+    { dia: 2, entrada: '08:00', salida: '12:00', cantidad: 2 },
+    { dia: 3, entrada: '12:00', salida: '16:00', cantidad: 1 },
+    { dia: 4, entrada: '08:00', salida: '12:00', cantidad: 2 },
+  ];
 
-      await prisma.contenedores.create({
+  const horarios = [];
+  const contenedoresPorHorario = [];
+
+  for (const config of configuracionHorarios) {
+    const horario = await prisma.horarios.create({
+      data: {
+        horarioEntrada: config.entrada,
+        horarioSalida: config.salida,
+        id_dia: dias[config.dia].id,
+        cantidadEmpleados: config.cantidad,
+      },
+    });
+
+    horarios.push(horario);
+
+    const contenedoresHorario = [];
+
+    // Crear un contenedor por cada lugar disponible.
+    for (let i = 0; i < config.cantidad; i++) {
+      const contenedor = await prisma.contenedores.create({
         data: {
-          id_tarjeta: tarjeta.id,
+          id_horario: horario.id,
         },
       });
 
-      await prisma.empleados_tarjetas.create({
-        data: {
-          id_empleado: empleado.id,
-          id_tarjeta: tarjeta.id,
-        },
-      });
+      contenedoresHorario.push(contenedor);
     }
+
+    contenedoresPorHorario.push(contenedoresHorario);
   }
 
-  // Algunos turnos de ejemplo
+  // Asignaciones de prueba.
+  // empleado: índice del empleado.
+  // horario: índice del horario.
+  // contenedor: índice del contenedor de ese horario.
+  // tarjeta: índice de la tarjeta del empleado.
   const asignaciones = [
-    { empleado: 0, dia: 0, horario: 0 },
-    { empleado: 0, dia: 2, horario: 0 },
+    { empleado: 0, horario: 0, contenedor: 0, tarjeta: 0 },
+    { empleado: 1, horario: 0, contenedor: 1, tarjeta: 0 },
 
-    { empleado: 1, dia: 0, horario: 1 },
-    { empleado: 1, dia: 1, horario: 1 },
-    { empleado: 1, dia: 3, horario: 1 },
+    { empleado: 0, horario: 1, contenedor: 0, tarjeta: 1 },
+    { empleado: 2, horario: 1, contenedor: 1, tarjeta: 0 },
 
-    { empleado: 2, dia: 1, horario: 2 },
-    { empleado: 2, dia: 2, horario: 2 },
-    { empleado: 2, dia: 4, horario: 2 },
-    { empleado: 2, dia: 5, horario: 2 },
+    { empleado: 1, horario: 2, contenedor: 0, tarjeta: 1 },
+    { empleado: 2, horario: 2, contenedor: 1, tarjeta: 1 },
 
-    { empleado: 3, dia: 0, horario: 3 },
-    { empleado: 3, dia: 2, horario: 3 },
-    { empleado: 3, dia: 4, horario: 3 },
-    { empleado: 3, dia: 5, horario: 3 },
-    { empleado: 3, dia: 6, horario: 3 },
+    { empleado: 2, horario: 3, contenedor: 0, tarjeta: 2 },
+    { empleado: 3, horario: 3, contenedor: 1, tarjeta: 0 },
+
+    { empleado: 3, horario: 4, contenedor: 0, tarjeta: 1 },
+
+    { empleado: 3, horario: 5, contenedor: 0, tarjeta: 2 },
+    { empleado: 1, horario: 5, contenedor: 1, tarjeta: 2 },
   ];
 
   for (const asignacion of asignaciones) {
+    const empleado = empleados[asignacion.empleado];
+
+    const tarjeta =
+      tarjetasPorEmpleado[asignacion.empleado][asignacion.tarjeta];
+
+    const contenedor =
+      contenedoresPorHorario[asignacion.horario][asignacion.contenedor];
+
+    // Colocar la tarjeta en el contenedor.
+    await prisma.contenedores.update({
+      where: {
+        id: contenedor.id,
+      },
+      data: {
+        id_tarjeta: tarjeta.id,
+      },
+    });
+
+    // Registrar la asignación de la semana.
     await prisma.horarios_empleados.create({
       data: {
-        id_empleado: empleados[asignacion.empleado].id,
-        id_dia: dias[asignacion.dia].id,
-        id_horario: horarios[asignacion.horario].id,
+        id_contenedor: contenedor.id,
+        id_empleado: empleado.id,
         id_semana: semana.id,
       },
     });
@@ -156,6 +196,8 @@ export async function cargarSeed(prisma) {
 
   console.log('Seed completado correctamente.');
   console.log(`Empleados: ${empleados.length}`);
-  console.log(`Tarjetas y contenedores: 14`);
+  console.log(`Tarjetas: ${tarjetasPorEmpleado.flat().length}`);
+  console.log(`Horarios: ${horarios.length}`);
+  console.log(`Contenedores: ${contenedoresPorHorario.flat().length}`);
   console.log(`Turnos asignados: ${asignaciones.length}`);
 }

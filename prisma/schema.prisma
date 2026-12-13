@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -9,110 +10,123 @@ datasource db {
 
 model administradores {
   id            Int         @id @default(autoincrement())
-  nombre        String      @unique(map: "sqlite_autoindex_administradores_1")
+  nombre        String      @unique
   password_hash String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  auditoria     auditoria[]
+  created_at    DateTime    @default(now())
+  updated_at    DateTime    @updatedAt
+
+  auditoria auditoria[]
 }
 
 model auditoria {
-  id               Int             @id @default(autoincrement())
+  id               Int      @id @default(autoincrement())
   id_administrador Int
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  administradores administradores @relation(fields: [id_administrador], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([id_administrador])
+}
+
+model dias {
+  id         Int      @id @default(autoincrement())
+  nombre     String
+  orden      Int      @unique
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
-  administradores  administradores @relation(fields: [id_administrador], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  @@index([id_administrador], map: "idx_auditoria_id_administrador")
+  horarios horarios[]
+}
+
+model empleados {
+  id                 Int      @id @default(autoincrement())
+  nombre             String
+  horasSemanales     Int      @default(0)
+  modulos            Int
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  empleados_tarjetas empleados_tarjetas[]
+  horarios_empleados horarios_empleados[]
+}
+
+model tarjetas {
+  id         Int      @id @default(autoincrement())
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  contenedores       contenedores?
+  empleados_tarjetas empleados_tarjetas[]
+}
+
+model empleados_tarjetas {
+  id          Int      @id @default(autoincrement())
+  id_empleado Int
+  id_tarjeta  Int      @unique
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  tarjetas  tarjetas  @relation(fields: [id_tarjeta], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  empleados empleados @relation(fields: [id_empleado], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([id_empleado])
+}
+
+model horarios {
+  id                Int      @id @default(autoincrement())
+  horarioEntrada    String
+  horarioSalida     String
+  id_dia            Int
+  cantidadEmpleados Int
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  dias         dias           @relation(fields: [id_dia], references: [id])
+  contenedores contenedores[]
 }
 
 model contenedores {
   id         Int      @id @default(autoincrement())
-  id_tarjeta Int      @unique(map: "sqlite_autoindex_contenedores_1")
+  id_horario Int
+  id_tarjeta Int?     @unique
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
-  tarjetas   tarjetas @relation(fields: [id_tarjeta], references: [id], onDelete: NoAction, onUpdate: NoAction)
-}
 
-model dias {
-  id                 Int                  @id @default(autoincrement())
-  nombre             String
-  orden              Int                  @unique(map: "sqlite_autoindex_dias_1")
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  horarios_empleados horarios_empleados[]
-}
+  horarios horarios  @relation(fields: [id_horario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tarjetas tarjetas? @relation(fields: [id_tarjeta], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-model empleados {
-  id                 Int                  @id @default(autoincrement())
-  nombre             String
-  horasSemanales     Int                  @default(0)
-  modulos            Int
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  empleados_tarjetas empleados_tarjetas[]
-  horarios_empleados horarios_empleados[]
-}
-
-model empleados_tarjetas {
-  id          Int       @id @default(autoincrement())
-  id_empleado Int
-  id_tarjeta  Int
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  tarjetas    tarjetas  @relation(fields: [id_tarjeta], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  empleados   empleados @relation(fields: [id_empleado], references: [id], onDelete: NoAction, onUpdate: NoAction)
-
-  @@unique([id_empleado, id_tarjeta], map: "sqlite_autoindex_empleados_tarjetas_1")
-  @@index([id_tarjeta], map: "idx_empleados_tarjetas_id_tarjeta")
-}
-
-model horarios {
-  id                 Int                  @id @default(autoincrement())
-  horarioEntrada     String
-  horarioSalida      String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
   horarios_empleados horarios_empleados[]
 }
 
 model horarios_empleados {
-  id          Int       @id @default(autoincrement())
-  id_horario  Int
-  id_empleado Int
-  id_dia      Int
-  id_semana   Int
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  semana      semana    @relation(fields: [id_semana], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  dias        dias      @relation(fields: [id_dia], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  empleados   empleados @relation(fields: [id_empleado], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  horarios    horarios  @relation(fields: [id_horario], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id            Int      @id @default(autoincrement())
+  id_contenedor Int
+  id_empleado   Int
+  id_semana     Int
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
 
-  @@index([id_semana], map: "idx_horarios_empleados_id_semana")
-  @@index([id_dia], map: "idx_horarios_empleados_id_dia")
-  @@index([id_empleado], map: "idx_horarios_empleados_id_empleado")
-  @@index([id_horario], map: "idx_horarios_empleados_id_horario")
+  contenedores contenedores @relation(fields: [id_contenedor], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  empleados    empleados    @relation(fields: [id_empleado], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  semana       semana       @relation(fields: [id_semana], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id_contenedor, id_semana])
+  @@index([id_semana])
+  @@index([id_empleado])
 }
 
 model semana {
-  id                 Int                  @id @default(autoincrement())
-  numeroSemana       Int
-  anio               Int
-  registro           String?
-  fechaInicio        String
-  fechaFin           String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  numeroSemana Int
+  anio         Int
+  registro     String?
+  fechaInicio  String
+  fechaFin     String
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
   horarios_empleados horarios_empleados[]
 
-  @@unique([anio, numeroSemana], map: "sqlite_autoindex_semana_1")
-}
-
-model tarjetas {
-  id                 Int                  @id @default(autoincrement())
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-  contenedores       contenedores?
-  empleados_tarjetas empleados_tarjetas[]
+  @@unique([anio, numeroSemana])
 }

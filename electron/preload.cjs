@@ -10,5 +10,9 @@ contextBridge.exposeInMainWorld('weekwork', {
 
   modificarEmpleado: (datos) => ipcRenderer.invoke('empleados:modificar', datos),
 
-  borrarEmpleado: (id) => ipcRenderer.invoke('empleados:borrar', id)
+  borrarEmpleado: (id) => ipcRenderer.invoke('empleados:borrar', id),
+
+  crearHorarios: (datos) => ipcRenderer.invoke('horarios:crear', datos),
+
+  obtenerDias: () => ipcRenderer.invoke('dias:obtener'),
 });

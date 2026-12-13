@@ -10,6 +10,7 @@ import { useActualizarStore } from './store/ActualizarStore';
 import { useEmpleadosStore } from './store/EmpleadosStore';
 import Contenedor from './Contenedor';
 import Tarjeta from './Tarjeta';
+import { CrearHorario } from './CrearHorario'
 
 const MySwal = withReactContent(Swal);
 
@@ -37,10 +38,22 @@ export default function Home() {
     cargarEmpleados();
   }, [actualizar]);
 
-  function abrirFormulario() {
+  function abrirModalEmpleados() {
     MySwal.fire({
       title: 'Nuevo empleado',
       html: <AltaEmpleado />,
+      showConfirmButton: false,
+      showCloseButton: true,
+      background: '#1e293b',
+      color: '#ffffff',
+      width: '900px',
+    });
+  }
+
+  function abrirModalHorarios() {
+    MySwal.fire({
+      title: 'Nuevo empleado',
+      html: <CrearHorario />,
       showConfirmButton: false,
       showCloseButton: true,
       background: '#1e293b',
@@ -123,9 +136,11 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className=" gap-4 row-span-10 h-[84vh] grid grid-cols-10 border border-border p-[4vh]">
+        <div className=" gap-4 row-span-10 h-[84vh] grid grid-cols-10 border border-border py-[4vh] px-[2vh] ">
           <div className="col-span-2 min-h-0">
             <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
+
+              
               {configuracion === 'Empleados' ? (
                 <div>
                   <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
@@ -137,10 +152,10 @@ export default function Home() {
                     <h2 className="text-2xl">Empleados</h2>
                   </div>
 
-                  <div className="flex justify-center p-4 shrink-0">
+                  <div className="flex justify-center px-2 py-4 shrink-0">
                     <button
-                      onClick={abrirFormulario}
-                      className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold"
+                      onClick={abrirModalEmpleados}
+                      className="p-2 border border-border w-41 bg-primary rounded-2xl text-panel font-bold"
                     >
                       Crear Nuevo
                     </button>
@@ -159,6 +174,8 @@ export default function Home() {
                     ))}
                   </div>
                 </div>
+
+
               ) : configuracion === 'Horarios' ? (
                 <div>
                   <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
@@ -170,10 +187,10 @@ export default function Home() {
                     <h2 className="text-2xl">Horarios</h2>
                   </div>
 
-                  <div className="flex flex-col items-center">
+                  <div className="flex flex-col p-4 items-center">
                     <button
-                      onClick={abrirFormulario}
-                      className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold mt-4 mb-6"
+                      onClick={abrirModalHorarios}
+                      className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold mb-6"
                     >
                       Crear Nuevo
                     </button>
