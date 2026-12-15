@@ -10,7 +10,7 @@ import {
   modificarEmpleado,
   borrarEmpleado,
 } from './../controllers/empleadosControllers.js';
-import { crearHorarios } from './../controllers/horariosControllers.js';
+import { crearHorarios, obtenerHorarios } from './../controllers/horariosControllers.js';
 import { obtenerDias } from './../controllers/diasControllers.js'
 
 const adapter = new PrismaBetterSqlite3({
@@ -106,6 +106,10 @@ app.whenReady().then(async () => {
     return await crearHorarios(prisma, datos);
   });
 
+  ipcMain.handle('horarios:obtener', async () => {
+    return await obtenerHorarios(prisma);
+  });
+
   ipcMain.handle('dias:obtener', async () => {
     return await obtenerDias(prisma);
   });
@@ -124,7 +128,7 @@ app.whenReady().then(async () => {
   }
 
   await crearLoading();
-  await new Promise((resolve) => setTimeout(resolve, 2000));
+  await new Promise((resolve) => setTimeout(resolve, 1000));
   await prisma.$connect();
   crearVentana();
 

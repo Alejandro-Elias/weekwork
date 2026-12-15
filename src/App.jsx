@@ -10,7 +10,8 @@ import { useActualizarStore } from './store/ActualizarStore';
 import { useEmpleadosStore } from './store/EmpleadosStore';
 import Contenedor from './Contenedor';
 import Tarjeta from './Tarjeta';
-import { CrearHorario } from './CrearHorario'
+import { CrearHorario } from './CrearHorario';
+import { DragDropProvider } from '@dnd-kit/react';
 
 const MySwal = withReactContent(Swal);
 
@@ -72,7 +73,7 @@ export default function Home() {
           width={120}
         />
         <h1 className="text-center text-4xl font-bold mt-4">
-          Week<spam className=" text-primary">Work</spam>
+          Week<span className=" text-primary">Work</span>
         </h1>
 
         <div className="flex flex-col items-center">
@@ -136,108 +137,119 @@ export default function Home() {
             </div>
           </div>
         </div>
-        <div className=" gap-4 row-span-10 h-[84vh] grid grid-cols-10 border border-border py-[4vh] px-[2vh] ">
-          <div className="col-span-2 min-h-0">
-            <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
+        <DragDropProvider
+          onDragEnd={(event) => {
+            if (event.canceled) return;
 
-              
-              {configuracion === 'Empleados' ? (
-                <div>
-                  <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
-                    <FontAwesomeIcon
-                      className="text-primary mb-1"
-                      size="3x"
-                      icon="fa-solid fa-user-group"
-                    />
-                    <h2 className="text-2xl">Empleados</h2>
-                  </div>
+            const { source, target } = event.operation;
 
-                  <div className="flex justify-center px-2 py-4 shrink-0">
-                    <button
-                      onClick={abrirModalEmpleados}
-                      className="p-2 border border-border w-41 bg-primary rounded-2xl text-panel font-bold"
-                    >
-                      Crear Nuevo
-                    </button>
-                  </div>
+            if (!source || !target) return;
 
-                  <div className="flex-1 min-h-0 overflow-y-auto">
-                    {empleados.map((empleado) => (
-                      <div
-                        key={empleado.id}
-                        className="flex flex-col items-center mt-2"
+            console.log('Tarjeta:', source.id);
+            console.log('Contenedor:', target.id);
+          }}
+        >
+          <div className=" gap-4 row-span-10 h-[84vh] grid grid-cols-10 border border-border py-[4vh] px-[2vh] ">
+            <div className="col-span-2 min-h-0">
+              <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
+                {configuracion === 'Empleados' ? (
+                  <div>
+                    <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                      <FontAwesomeIcon
+                        className="text-primary mb-1"
+                        size="3x"
+                        icon="fa-solid fa-user-group"
+                      />
+                      <h2 className="text-2xl">Empleados</h2>
+                    </div>
+
+                    <div className="flex justify-center px-2 py-4 shrink-0">
+                      <button
+                        onClick={abrirModalEmpleados}
+                        className="p-2 border border-border w-41 bg-primary rounded-2xl text-panel font-bold"
                       >
-                        <button className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]">
-                          {empleado.nombre}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                        Crear Nuevo
+                      </button>
+                    </div>
 
-
-              ) : configuracion === 'Horarios' ? (
-                <div>
-                  <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
-                    <FontAwesomeIcon
-                      className="text-primary mb-1"
-                      size="3x"
-                      icon="fa-solid fa-clock"
-                    />
-                    <h2 className="text-2xl">Horarios</h2>
-                  </div>
-
-                  <div className="flex flex-col p-4 items-center">
-                    <button
-                      onClick={abrirModalHorarios}
-                      className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold mb-6"
-                    >
-                      Crear Nuevo
-                    </button>
-
-                    <div className="flex-1 min-h-0 overflow-y-auto">
-                      <Contenedor id="horario-0">
-                        {idTarjeta === 'horario-0' &&
-                          empleados.map((empleado) => (
-                            <div
-                              key={empleado.id}
-                              className="relative w-40 h-10"
-                            >
-                              {Array.from(
-                                { length: empleado.modulos },
-                                (_, index) => (
-                                  <div
-                                    key={`${empleado.id}-${index}`}
-                                    className="absolute top-0 left-0"
-                                    style={{ zIndex: empleado.modulos - index }}
-                                  >
-                                    <Tarjeta
-                                      id={`${empleado.id}-modulo-${index}`}
-                                      nombre={empleado.nombre}
-                                      activa={index === 0}
-                                    />
-                                  </div>
-                                ),
-                              )}
-                            </div>
-                          ))}
-                      </Contenedor>
+                    <div className="flex-1 min-h-0 overflow-y-auto scroll-personalizado">
+                      {empleados.map((empleado) => (
+                        <div
+                          key={empleado.id}
+                          className="flex flex-col items-center mt-2"
+                        >
+                          <button className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]">
+                            {empleado.nombre}
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                </div>
-              ) : null}
+                ) : configuracion === 'Horarios' ? (
+                  <div>
+                    <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                      <FontAwesomeIcon
+                        className="text-primary mb-1"
+                        size="3x"
+                        icon="fa-solid fa-clock"
+                      />
+                      <h2 className="text-2xl">Horarios</h2>
+                    </div>
+
+                    <div className="flex flex-col p-4 items-center">
+                      <button
+                        onClick={abrirModalHorarios}
+                        className="p-2 border border-border w-40 bg-primary rounded-2xl text-panel font-bold mb-6"
+                      >
+                        Crear Nuevo
+                      </button>
+
+                      <div className="flex-1 min-h-0 overflow-y-auto scroll-personalizado">
+                        <Contenedor id="horario-0">
+                          {idTarjeta === 'horario-0' &&
+                            empleados.map((empleado) => (
+                              <div
+                                key={empleado.id}
+                                className="relative w-40 h-10"
+                              >
+                                {Array.from(
+                                  { length: empleado.modulos },
+                                  (_, index) => (
+                                    <div
+                                      key={`${empleado.id}-${index}`}
+                                      className="absolute top-0 left-0"
+                                      style={{
+                                        zIndex: empleado.modulos - index,
+                                      }}
+                                    >
+                                      <Tarjeta
+                                        id={`${empleado.id}-modulo-${index}`}
+                                        nombre={empleado.nombre}
+                                        activa={index === 0}
+                                      />
+                                    </div>
+                                  ),
+                                )}
+                              </div>
+                            ))}
+                        </Contenedor>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+            <div className="col-span-8 ">
+              <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh]  overflow-hidden ">
+                {configuracion === 'Empleados' ? (
+                  <Empleados />
+                ) : configuracion === 'Horarios' ? (
+                  <Horarios />
+                ) : null}
+              </div>
             </div>
           </div>
-          <div className="col-span-8 ">
-            <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh]  overflow-hidden ">
-              {configuracion === 'Empleados' ? (
-                <Empleados />
-              ) : configuracion === 'Horarios' ? (
-                <Horarios />
-              ) : null}
-            </div>
-          </div>
-        </div>
+        </DragDropProvider>
       </div>
     </div>
   );

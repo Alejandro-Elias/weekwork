@@ -75,11 +75,48 @@ body,
   overflow: hidden;
 }
 
-input[type="time"] {
+input[type="time"], input[type="date"] {
   color-scheme: dark;
   background-color: #1e293b;
   color: #f1f5f9;
   border: 1px solid #334155;
   border-radius: 8px;
   padding: 8px;
+}
+
+/* Chrome, Edge, Electron y Safari */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+/* Fondo de la barra */
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Parte que se desplaza */
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 10px;
+}
+
+/* Al pasar el mouse */
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+.scroll-personalizado {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+.scroll-personalizado::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scroll-personalizado::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 10px;
 }

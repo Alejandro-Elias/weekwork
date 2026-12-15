@@ -5,8 +5,6 @@ import { useActualizarStore } from './store/ActualizarStore';
 import { useEmpleadosStore } from './store/EmpleadosStore';
 
 export default function Empleados() {
-  const [nombre, setNombre] = useState('');
-  const [horasS, setHorasS] = useState('');
   const [nombreModificado, setNombreModificado] = useState('');
   const [horasSModificado, setHorasSModificado] = useState('');
   const [modificable, setModificable] = useState(false);

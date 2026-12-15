@@ -1,30 +1,47 @@
 import React, { useState, useEffect } from 'react';
-import Tarjeta from './Tarjeta';
 import Contenedor from './Contenedor';
-import { DragDropProvider } from '@dnd-kit/react';
 
 export default function Horarios() {
-  const [dia, setDia] = useState('');
-  const [horaEntrada, setHoraEntrada] = useState('');
-  const [horaSalida, sethHoraSalida] = useState('');
-  const [cantidadEmpleados, setCantidadEmpleados] = useState(0);
   const [idTarjeta, setIdTarjeta] = useState('horario-0');
-  const [horarios, setHorarios] = useState(() => {
-    const horariosGuardados = localStorage.getItem('horarios');
-    return horariosGuardados ? JSON.parse(horariosGuardados) : [];
-  });
-  const [empleados, setEmpleados] = useState(() => {
-    const empleadosGuardados = localStorage.getItem('empleados');
-    return empleadosGuardados ? JSON.parse(empleadosGuardados) : [];
-  });
-
+  const [empleados, setEmpleados] = useState([]);
+  const [horarios, setHorarios] = useState([]);
+  const [dias, setDias] = useState([]);
   const [fecha, setFecha] = useState('');
   const [fechaFinal, setFechaFinal] = useState('');
   const [textoTarjeta, setTextoTarjeta] = useState('Arrastre Aqui');
-  const [horariosAsignados, setHorariosAsignados] = useState(() => {
-    const asignacionesGuardadas = localStorage.getItem('horariosAsignados');
-    return asignacionesGuardadas ? JSON.parse(asignacionesGuardadas) : [];
-  });
+  const [horariosAsignados, setHorariosAsignados] = useState([]);
+
+  async function cargarHorarios() {
+    try {
+      const resultado = await window.weekwork.obtenerHorarios();
+
+      console.log(resultado);
+
+      setHorarios(resultado);
+    } catch (error) {
+      console.error('Error al cargar horarios:', error);
+    }
+  }
+
+  useEffect(() => {
+    cargarHorarios();
+  }, []);
+
+  async function cargarDias() {
+    try {
+      const resultado = await window.weekwork.obtenerDias();
+
+      console.log(resultado);
+
+      setDias(resultado);
+    } catch (error) {
+      console.error('Error al cargar horarios:', error);
+    }
+  }
+
+  useEffect(() => {
+    cargarDias();
+  }, []);
 
   useEffect(() => {
     const date = new Date();
@@ -44,50 +61,6 @@ export default function Horarios() {
     setFechaFinal(`${anioFinal}-${mesFinal}-${diaFinal}`);
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem('horarios', JSON.stringify(horarios));
-  }, [horarios]);
-
-  useEffect(() => {
-    const nuevosHorarios = empleados.map((empleado) => ({
-      tarjetaId: empleado.id,
-      contenedorId: 'contenedor-1',
-    }));
-
-    setHorariosAsignados(nuevosHorarios);
-  }, [empleados]);
-
-  useEffect(() => {
-    localStorage.setItem(
-      'horariosAsignados',
-      JSON.stringify(horariosAsignados),
-    );
-  }, [horariosAsignados]);
-
-  const handleAgregar = () => {
-    const copiaHorarios = { ...horarios };
-
-    const id = crypto.randomUUID();
-    const entradaSalida = `${horaEntrada} - ${horaSalida}`;
-
-    if (!copiaHorarios[dia]) {
-      copiaHorarios[dia] = [];
-    }
-
-    for (let i = 0; i < parseInt(cantidadEmpleados); i++) {
-      copiaHorarios[dia].push({
-        [entradaSalida]: {
-          id: id,
-          dia: dia,
-          horaEntrada: horaEntrada,
-          horaSalida: horaSalida,
-        },
-      });
-    }
-
-    setHorarios(copiaHorarios);
-  };
-
   return (
     <>
       <div className="flex gap-3 mx-8">
@@ -106,58 +79,42 @@ export default function Horarios() {
           value={fechaFinal}
         />
       </div>
-      
-      <DragDropProvider
-        onDragEnd={(event) => {
-          const { source, target } = event.operation;
 
-          if (!target) return;
-
-          const actualizar = horariosAsignados.map((ubicacion) => {
-            if (
-              ubicacion.contenedorId === target.id &&
-              ubicacion.tarjetaId !== source.id
-            ) {
-              return {
-                ...ubicacion,
-                contenedorId: 'contenedor-1',
-              };
-            }
-
-            if (ubicacion.tarjetaId === source.id) {
-              return {
-                ...ubicacion,
-                contenedorId: target.id,
-              };
-            }
-
-            return ubicacion;
-          });
-
-          setHorariosAsignados(actualizar);
-        }}
-      >
-
-        <div className="flex items-center gap-2 mt-10 ml-6">
-          <p>Horario 08:30 - 12:30</p>
-          <Contenedor id="horario-1">
-            {textoTarjeta}
-            {idTarjeta === 'horario-1' && (
-              <Tarjeta id={empleados[0].id} nombre={empleados[0].nombre} />
-            )}
-          </Contenedor>
+      <div className="flex flex-col w-full h-[60vh] gap-2 mt-10 ml-6 shrink-0 p-2">
+        <div className="overflow-y-auto scroll-personalizado">
+          {dias.map((dia, index) => {
+            return (
+              <div key={dia.id}>
+                <div className="w-full  border-b border-border mb-4">
+                  <h3 className="text-4xl">{dia.nombre}</h3>
+                </div>
+                {horarios
+                  .filter((horario) => horario.id_dia === dia.id)
+                  .map((horario) => {
+                    return (
+                      <div
+                        className="flex items-center gap-5 mb-4"
+                        key={horario.id}
+                      >
+                        <p>
+                          {horario.horarioEntrada} - {horario.horarioSalida}
+                        </p>
+                        {Array.from({
+                          length: horario.cantidadEmpleados,
+                        }).map((_, index) => (
+                          <Contenedor
+                            key={`${horario.id}-${index}`}
+                            id={`${horario.id}-${index}`}
+                          />
+                        ))}
+                      </div>
+                    );
+                  })}
+              </div>
+            );
+          })}
         </div>
-
-        <div className="flex items-center gap-2 mt-10 ml-6">
-          <p>Horario 12:30 - 16:30</p>
-          <Contenedor id="horario-2">
-            {textoTarjeta}
-            {idTarjeta === 'horario-2' && (
-              <Tarjeta id={empleados[0].id} nombre={empleados[0].nombre} />
-            )}
-          </Contenedor>
-        </div>
-      </DragDropProvider>
+      </div>
     </>
   );
 }

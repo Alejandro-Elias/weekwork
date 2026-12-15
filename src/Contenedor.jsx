@@ -7,7 +7,7 @@ export default function Contenedor({ id, children }) {
     });
 
     return (
-        <div ref={ref} className={`flex flex-col gap-2 items-center ${id === 'horario-0' ? 'h-[50vh]' : 'h-15 w-25'} `}>
+        <div ref={ref} className={`flex flex-col gap-2 items-center ${id === 'horario-0' ? 'h-[50vh]' : 'h-16 w-46 border border-border bg-panel rounded-2xl '}`}>
             {children}
         </div>
     );
