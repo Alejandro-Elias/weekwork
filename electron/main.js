@@ -12,6 +12,7 @@ import {
 } from './../controllers/empleadosControllers.js';
 import { crearHorarios, obtenerHorarios } from './../controllers/horariosControllers.js';
 import { obtenerDias } from './../controllers/diasControllers.js'
+import { obtenerTarjetas } from '../controllers/dragAndDropController.js';
 
 const adapter = new PrismaBetterSqlite3({
   url: 'file:./database/gestion_horarios.db',
@@ -83,6 +84,15 @@ function crearLoading() {
   return ventanaLoading.loadFile(path.join(__dirname, 'loading.html'));
 }
 
+/*await prisma.$transaction([
+  prisma.horarios_empleados.deleteMany(),
+  prisma.empleados_tarjetas.deleteMany(),
+  prisma.contenedores.deleteMany(),
+  prisma.tarjetas.deleteMany(),
+  prisma.horarios.deleteMany(),
+  prisma.empleados.deleteMany(),
+]);*/
+
 app.whenReady().then(async () => {
   ipcMain.handle('app:version', () => app.getVersion());
 
@@ -112,6 +122,10 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('dias:obtener', async () => {
     return await obtenerDias(prisma);
+  });
+
+  ipcMain.handle('tarjetas:obtener', async () => {
+    return await obtenerTarjetas(prisma);
   });
 
   if (process.argv.includes('--seed')) {

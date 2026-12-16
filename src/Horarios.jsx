@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Contenedor from './Contenedor';
+import { useActualizarStore } from './store/ActualizarStore';
 
 export default function Horarios() {
   const [idTarjeta, setIdTarjeta] = useState('horario-0');
@@ -10,6 +11,8 @@ export default function Horarios() {
   const [fechaFinal, setFechaFinal] = useState('');
   const [textoTarjeta, setTextoTarjeta] = useState('Arrastre Aqui');
   const [horariosAsignados, setHorariosAsignados] = useState([]);
+
+  const actualizar = useActualizarStore((state) => state.actualizar);
 
   async function cargarHorarios() {
     try {
@@ -25,7 +28,7 @@ export default function Horarios() {
 
   useEffect(() => {
     cargarHorarios();
-  }, []);
+  }, [actualizar]);
 
   async function cargarDias() {
     try {

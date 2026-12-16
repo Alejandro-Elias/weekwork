@@ -17,5 +17,7 @@ contextBridge.exposeInMainWorld('weekwork', {
   obtenerHorarios: () => ipcRenderer.invoke('horarios:obtener'),
   
   obtenerDias: () => ipcRenderer.invoke('dias:obtener'),
+  
+  obtenerTarjetas: () => ipcRenderer.invoke('tarjetas:obtener'),
 
 });

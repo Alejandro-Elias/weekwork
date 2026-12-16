@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
+import { useActualizarStore } from './store/ActualizarStore';
 
 export const CrearHorario = () => {
   const [dia, setDia] = useState('');
@@ -7,6 +8,9 @@ export const CrearHorario = () => {
   const [horaEntrada, setHoraEntrada] = useState('');
   const [horaSalida, sethHoraSalida] = useState('');
   const [cantidadEmpleados, setCantidadEmpleados] = useState('');
+
+  const actualizar = useActualizarStore((state) => state.actualizar);
+  const setActualizar = useActualizarStore((state) => state.setActualizar);
 
   async function cargarDias() {
     try {
@@ -63,6 +67,7 @@ export const CrearHorario = () => {
         showConfirmButton: false,
         timer: 1500,
       });
+      setActualizar(!actualizar)
     } catch (error) {
       console.error('Error al crear empleado:', error);
 

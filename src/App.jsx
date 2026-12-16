@@ -17,7 +17,8 @@ const MySwal = withReactContent(Swal);
 
 export default function Home() {
   const [configuracion, setConfiguracion] = useState('Horarios');
-  const [idTarjeta, setIdTarjeta] = useState('horario-0');
+  const [tarjetas, setTarjetas] = useState([]);
+  const [empleadosAgrupados, setEmpleadosAgrupados] = useState([]);
 
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
@@ -39,6 +40,22 @@ export default function Home() {
     cargarEmpleados();
   }, [actualizar]);
 
+  async function cargarTarjetas() {
+    try {
+      const resultado = await window.weekwork.obtenerTarjetas();
+
+      console.log(resultado);
+
+      setTarjetas(resultado);
+    } catch (error) {
+      console.error('Error al cargar tarjetas:', error);
+    }
+  }
+
+  useEffect(() => {
+    cargarTarjetas();
+  }, [actualizar]);
+
   function abrirModalEmpleados() {
     MySwal.fire({
       title: 'Nuevo empleado',
@@ -50,6 +67,32 @@ export default function Home() {
       width: '900px',
     });
   }
+
+  useEffect(() => {
+    const arrayAgrupadas = [];
+
+    empleados.forEach((empleado) => {
+      arrayAgrupadas.push({
+        id: empleado.id,
+        nombre: empleado.nombre,
+        tarjetas: [],
+      });
+    });
+
+    tarjetas.forEach((tarjeta) => {
+      const idEmpleado = tarjeta.empleados_tarjetas[0].id_empleado;
+
+      const empleado = arrayAgrupadas.find(
+        (empleado) => empleado.id === idEmpleado,
+      );
+
+      if (empleado) {
+        empleado.tarjetas.push({ id: tarjeta.id });
+      }
+    });
+
+    setEmpleadosAgrupados(arrayAgrupadas);
+  }, [tarjetas, empleados]);
 
   function abrirModalHorarios() {
     MySwal.fire({
@@ -206,32 +249,28 @@ export default function Home() {
 
                       <div className="flex-1 min-h-0 overflow-y-auto scroll-personalizado">
                         <Contenedor id="horario-0">
-                          {idTarjeta === 'horario-0' &&
-                            empleados.map((empleado) => (
-                              <div
-                                key={empleado.id}
-                                className="relative w-40 h-10"
-                              >
-                                {Array.from(
-                                  { length: empleado.modulos },
-                                  (_, index) => (
-                                    <div
-                                      key={`${empleado.id}-${index}`}
-                                      className="absolute top-0 left-0"
-                                      style={{
-                                        zIndex: empleado.modulos - index,
-                                      }}
-                                    >
-                                      <Tarjeta
-                                        id={`${empleado.id}-modulo-${index}`}
-                                        nombre={empleado.nombre}
-                                        activa={index === 0}
-                                      />
-                                    </div>
-                                  ),
-                                )}
-                              </div>
-                            ))}
+                          {empleadosAgrupados.map((empleado) => (
+                            <div
+                              key={empleado.id}
+                              className="relative w-40 h-10"
+                            >
+                              {empleado.tarjetas.map((tarjeta, index) => (
+                                <div
+                                  key={tarjeta.id}
+                                  className="absolute top-0 left-0"
+                                  style={{
+                                    zIndex: empleado.tarjetas.length - index,
+                                  }}
+                                >
+                                  <Tarjeta
+                                    id={tarjeta.id}
+                                    nombre={empleado.nombre}
+                                    activa={index === 0}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          ))}
                         </Contenedor>
                       </div>
                     </div>
