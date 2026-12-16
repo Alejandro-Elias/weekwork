@@ -29,11 +29,6 @@ export const CrearHorario = () => {
   const handleAgregar = async (e) => {
     e.preventDefault();
 
-    console.log(`dia: ${dia}`);
-    console.log(typeof dia);
-    console.log(`dia: ${cantidadEmpleados}`);
-    console.log(typeof cantidadEmpleados);
-
     if (!dia || !horaEntrada || !horaSalida || !cantidadEmpleados) {
       Swal.fire({
         icon: 'error',

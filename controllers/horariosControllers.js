@@ -16,6 +16,10 @@ export async function crearHorarios(prisma, datos) {
         horarioSalida: datos.horaSalida,
         id_dia: datos.id_dia,
         cantidadEmpleados: datos.cantidadEmpleados,
+
+        contenedores: {
+          create: Array.from({ length: datos.cantidadEmpleados }, () => ({}))
+        }
       },
     });
 
@@ -28,7 +32,11 @@ export async function crearHorarios(prisma, datos) {
 
 export async function obtenerHorarios(prisma) {
   try {
-    const horarios = await prisma.horarios.findMany();
+    const horarios = await prisma.horarios.findMany({
+      include: {
+            contenedores: true,
+          },
+    });
     return horarios;
   } catch (error) {
     console.error('Error al obtener empleados:', error);

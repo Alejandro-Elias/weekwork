@@ -34,8 +34,6 @@ export default function Horarios() {
     try {
       const resultado = await window.weekwork.obtenerDias();
 
-      console.log(resultado);
-
       setDias(resultado);
     } catch (error) {
       console.error('Error al cargar horarios:', error);
@@ -103,11 +101,11 @@ export default function Horarios() {
                           {horario.horarioEntrada} - {horario.horarioSalida}
                         </p>
                         {Array.from({
-                          length: horario.cantidadEmpleados,
+                          length: horario.contenedores.length,
                         }).map((_, index) => (
                           <Contenedor
-                            key={`${horario.id}-${index}`}
-                            id={`${horario.id}-${index}`}
+                            key={horario.contenedores[index].id}
+                            id={horario.contenedores[index].id}
                           />
                         ))}
                       </div>

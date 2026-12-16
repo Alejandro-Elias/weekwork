@@ -84,14 +84,14 @@ function crearLoading() {
   return ventanaLoading.loadFile(path.join(__dirname, 'loading.html'));
 }
 
-/*await prisma.$transaction([
-  prisma.horarios_empleados.deleteMany(),
-  prisma.empleados_tarjetas.deleteMany(),
-  prisma.contenedores.deleteMany(),
-  prisma.tarjetas.deleteMany(),
-  prisma.horarios.deleteMany(),
-  prisma.empleados.deleteMany(),
-]);*/
+//await prisma.$transaction([
+  //prisma.horarios_empleados.deleteMany(),
+  //prisma.empleados_tarjetas.deleteMany(),
+  //prisma.contenedores.deleteMany(),
+  //prisma.tarjetas.deleteMany(),
+  //prisma.horarios.deleteMany(),
+  //prisma.empleados.deleteMany(),
+//]);
 
 app.whenReady().then(async () => {
   ipcMain.handle('app:version', () => app.getVersion());

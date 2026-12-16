@@ -43,9 +43,6 @@ export default function Home() {
   async function cargarTarjetas() {
     try {
       const resultado = await window.weekwork.obtenerTarjetas();
-
-      console.log(resultado);
-
       setTarjetas(resultado);
     } catch (error) {
       console.error('Error al cargar tarjetas:', error);
