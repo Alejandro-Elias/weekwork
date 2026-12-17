@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('weekwork', {
 
   borrarEmpleado: (id) => ipcRenderer.invoke('empleados:borrar', id),
 
+  borrarHorario: (id) => ipcRenderer.invoke('horario:borrar', id),
+
   crearHorarios: (datos) => ipcRenderer.invoke('horarios:crear', datos),
 
   obtenerHorarios: () => ipcRenderer.invoke('horarios:obtener'),
@@ -19,5 +21,9 @@ contextBridge.exposeInMainWorld('weekwork', {
   obtenerDias: () => ipcRenderer.invoke('dias:obtener'),
   
   obtenerTarjetas: () => ipcRenderer.invoke('tarjetas:obtener'),
+  
+  moverTarjeta: (idTarjeta, idContenedor) => ipcRenderer.invoke('tarjeta:mover', idTarjeta, idContenedor),
+  
+  quitarAsignaciones: () => ipcRenderer.invoke('asignaciones:quitar'),
 
 });

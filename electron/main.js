@@ -10,9 +10,9 @@ import {
   modificarEmpleado,
   borrarEmpleado,
 } from './../controllers/empleadosControllers.js';
-import { crearHorarios, obtenerHorarios } from './../controllers/horariosControllers.js';
+import { borrarHorario, crearHorarios, obtenerHorarios } from './../controllers/horariosControllers.js';
 import { obtenerDias } from './../controllers/diasControllers.js'
-import { obtenerTarjetas } from '../controllers/dragAndDropController.js';
+import { moverTarjeta, obtenerTarjetas, quitarAsignaciones } from '../controllers/dragAndDropController.js';
 
 const adapter = new PrismaBetterSqlite3({
   url: 'file:./database/gestion_horarios.db',
@@ -112,6 +112,10 @@ app.whenReady().then(async () => {
     return await borrarEmpleado(prisma, id);
   });
 
+  ipcMain.handle('horario:borrar', async (event, id) => {
+    return await borrarHorario(prisma, id);
+  });
+
   ipcMain.handle('horarios:crear', async (event, datos) => {
     return await crearHorarios(prisma, datos);
   });
@@ -126,6 +130,14 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('tarjetas:obtener', async () => {
     return await obtenerTarjetas(prisma);
+  });
+
+  ipcMain.handle('tarjeta:mover', async (event, idTarjeta, idContenedor) => {
+    return await moverTarjeta(prisma, idTarjeta, idContenedor);
+  });
+
+  ipcMain.handle('asignaciones:quitar', async () => {
+    return await quitarAsignaciones(prisma);
   });
 
   if (process.argv.includes('--seed')) {

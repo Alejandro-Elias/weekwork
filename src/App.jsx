@@ -12,13 +12,17 @@ import Contenedor from './Contenedor';
 import Tarjeta from './Tarjeta';
 import { CrearHorario } from './CrearHorario';
 import { DragDropProvider } from '@dnd-kit/react';
+import { useMoverTarjetaStore } from './store/moverTarjetaStore';
+import { Feedback } from '@dnd-kit/dom';
 
 const MySwal = withReactContent(Swal);
 
 export default function Home() {
   const [configuracion, setConfiguracion] = useState('Horarios');
-  const [tarjetas, setTarjetas] = useState([]);
   const [empleadosAgrupados, setEmpleadosAgrupados] = useState([]);
+
+  const tarjetas = useMoverTarjetaStore((state) => state.tarjetas);
+  const cargarTarjetas = useMoverTarjetaStore((state) => state.cargarTarjetas);
 
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
@@ -40,18 +44,9 @@ export default function Home() {
     cargarEmpleados();
   }, [actualizar]);
 
-  async function cargarTarjetas() {
-    try {
-      const resultado = await window.weekwork.obtenerTarjetas();
-      setTarjetas(resultado);
-    } catch (error) {
-      console.error('Error al cargar tarjetas:', error);
-    }
-  }
-
   useEffect(() => {
     cargarTarjetas();
-  }, [actualizar]);
+  }, [actualizar, cargarTarjetas]);
 
   function abrirModalEmpleados() {
     MySwal.fire({
@@ -77,6 +72,8 @@ export default function Home() {
     });
 
     tarjetas.forEach((tarjeta) => {
+      if (tarjeta.contenedores) return;
+
       const idEmpleado = tarjeta.empleados_tarjetas[0].id_empleado;
 
       const empleado = arrayAgrupadas.find(
@@ -90,6 +87,14 @@ export default function Home() {
 
     setEmpleadosAgrupados(arrayAgrupadas);
   }, [tarjetas, empleados]);
+
+  const moverTarjetaLocal = useMoverTarjetaStore(
+    (state) => state.moverTarjetaLocal,
+  );
+
+  const restaurarEstado = useMoverTarjetaStore(
+    (state) => state.restaurarEstado,
+  );
 
   function abrirModalHorarios() {
     MySwal.fire({
@@ -178,15 +183,36 @@ export default function Home() {
           </div>
         </div>
         <DragDropProvider
-          onDragEnd={(event) => {
+          plugins={(defaults) => [
+            ...defaults,
+            Feedback.configure({ dropAnimation: null }),
+          ]}
+          onDragEnd={async (event) => {
             if (event.canceled) return;
 
             const { source, target } = event.operation;
-
             if (!source || !target) return;
 
-            console.log('Tarjeta:', source.id);
-            console.log('Contenedor:', target.id);
+            const idTarjeta = Number(source.id);
+            const idContenedor =
+              target.id === 'horario-0' ? target.id : Number(target.id);
+
+            // Actualizamos la interfaz inmediatamente.
+            const anterior = moverTarjetaLocal(idTarjeta, idContenedor);
+
+            const estado = useMoverTarjetaStore.getState();
+
+            if (!anterior) return;
+
+            try {
+              // Guardamos el cambio en SQLite.
+              await window.weekwork.moverTarjeta(idTarjeta, idContenedor);
+            } catch (error) {
+              // Si falla, recuperamos el estado anterior.
+              restaurarEstado(anterior);
+
+              console.error('Error al mover tarjeta:', error);
+            }
           }}
         >
           <div className=" gap-4 row-span-10 h-[84vh] grid grid-cols-10 border border-border py-[4vh] px-[2vh] ">

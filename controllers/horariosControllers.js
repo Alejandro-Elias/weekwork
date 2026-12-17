@@ -18,8 +18,8 @@ export async function crearHorarios(prisma, datos) {
         cantidadEmpleados: datos.cantidadEmpleados,
 
         contenedores: {
-          create: Array.from({ length: datos.cantidadEmpleados }, () => ({}))
-        }
+          create: Array.from({ length: datos.cantidadEmpleados }, () => ({})),
+        },
       },
     });
 
@@ -34,12 +34,49 @@ export async function obtenerHorarios(prisma) {
   try {
     const horarios = await prisma.horarios.findMany({
       include: {
-            contenedores: true,
+        contenedores: {
+          include: {
+            tarjetas: {
+              include: {
+                empleados_tarjetas: {
+                  include: {
+                    empleados: true,
+                  },
+                },
+              },
+            },
           },
+        },
+      },
     });
     return horarios;
   } catch (error) {
     console.error('Error al obtener empleados:', error);
     throw error;
   }
+}
+
+export async function borrarHorario(prisma, id) {
+  return await prisma.$transaction(async (tx) => {
+    const contenedores = await tx.contenedores.findMany({
+      where: { id_horario: id },
+      select: { id: true },
+    });
+
+    const idsContenedores = contenedores.map((contenedor) => contenedor.id);
+
+    await tx.horarios_empleados.deleteMany({
+      where: {
+        id_contenedor: { in: idsContenedores },
+      },
+    });
+
+    await tx.contenedores.deleteMany({
+      where: { id_horario: id },
+    });
+
+    return await tx.horarios.delete({
+      where: { id },
+    });
+  });
 }
