@@ -188,6 +188,10 @@ export default function Horarios() {
                                 {contenedor.tarjetas && (
                                   <Tarjeta
                                     id={contenedor.tarjetas.id}
+                                    id_empleado={
+                                      contenedor.tarjetas.empleados_tarjetas[0]
+                                        .id_empleado
+                                    }
                                     nombre={
                                       contenedor.tarjetas.empleados_tarjetas[0]
                                         .empleados.nombre

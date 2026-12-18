@@ -26,4 +26,10 @@ contextBridge.exposeInMainWorld('weekwork', {
   
   quitarAsignaciones: () => ipcRenderer.invoke('asignaciones:quitar'),
 
+  contarContenedores: () => ipcRenderer.invoke('contenedores:contar'),
+
+  contarContenedoresAsignados: () => ipcRenderer.invoke('contenedoresAsignados:contar'),
+
+  obtenerCantidadtarjetas: () => ipcRenderer.invoke('tarjetas:contar'),
+
 });

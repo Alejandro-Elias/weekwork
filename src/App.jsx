@@ -20,6 +20,9 @@ const MySwal = withReactContent(Swal);
 export default function Home() {
   const [configuracion, setConfiguracion] = useState('Horarios');
   const [empleadosAgrupados, setEmpleadosAgrupados] = useState([]);
+  const [cantidadContenedores, setCantidadContenedores] = useState(0);
+  const [contenedoresAsignados, setContenedoresAsignados] = useState(0);
+  const [cantidadTarjetas, setCantidadTarjetas] = useState(0);
 
   const tarjetas = useMoverTarjetaStore((state) => state.tarjetas);
   const cargarTarjetas = useMoverTarjetaStore((state) => state.cargarTarjetas);
@@ -29,6 +32,48 @@ export default function Home() {
 
   const empleados = useEmpleadosStore((state) => state.empleados);
   const setEmpleados = useEmpleadosStore((state) => state.setEmpleados);
+
+  async function contarTarjetas() {
+    try {
+      const resultado = await window.weekwork.obtenerCantidadtarjetas();
+
+      setCantidadTarjetas(resultado);
+    } catch (error) {
+      console.error('Error al cargar contar contenedores', error);
+    }
+  }
+
+  useEffect(() => {
+    contarTarjetas();
+  }, [actualizar]);
+
+  async function contarContenedores() {
+    try {
+      const resultado = await window.weekwork.contarContenedores();
+
+      setCantidadContenedores(resultado);
+    } catch (error) {
+      console.error('Error al cargar contar contenedores', error);
+    }
+  }
+
+  useEffect(() => {
+    contarContenedores();
+  }, [actualizar]);
+
+  async function contarContenedoresAsignados() {
+    try {
+      const resultado = await window.weekwork.contarContenedoresAsignados();
+
+      setContenedoresAsignados(resultado);
+    } catch (error) {
+      console.error('Error al cargar contar contenedores asignados:', error);
+    }
+  }
+
+  useEffect(() => {
+    contarContenedoresAsignados();
+  }, [actualizar]);
 
   async function cargarEmpleados() {
     try {
@@ -84,7 +129,8 @@ export default function Home() {
         empleado.tarjetas.push({ id: tarjeta.id });
       }
     });
-
+    console.log(empleadosAgrupados);
+    
     setEmpleadosAgrupados(arrayAgrupadas);
   }, [tarjetas, empleados]);
 
@@ -164,8 +210,8 @@ export default function Home() {
                   icon="fa-solid fa-clock"
                 />
                 <div>
-                  <h2 className="text-2xl">56h</h2>
-                  <p className="text-[14px]">Asignadas</p>
+                  <h2 className="text-2xl">{contenedoresAsignados} / {cantidadTarjetas}</h2>
+                  <p className="text-[14px]">Tarjetas Asignadas</p>
                 </div>
               </div>
               <div className=" w-1/3 h-full flex items-center justify-center gap-2">
@@ -175,8 +221,8 @@ export default function Home() {
                   icon="fa-solid fa-calendar-days"
                 />
                 <div>
-                  <h2 className="text-2xl">14</h2>
-                  <p className="text-[14px]">Turnos</p>
+                  <h2 className="text-2xl">{cantidadContenedores}</h2>
+                  <p className="text-[14px]">Contenedores</p>
                 </div>
               </div>
             </div>
@@ -197,7 +243,6 @@ export default function Home() {
             const idContenedor =
               target.id === 'horario-0' ? target.id : Number(target.id);
 
-            // Actualizamos la interfaz inmediatamente.
             const anterior = moverTarjetaLocal(idTarjeta, idContenedor);
 
             const estado = useMoverTarjetaStore.getState();
@@ -205,10 +250,9 @@ export default function Home() {
             if (!anterior) return;
 
             try {
-              // Guardamos el cambio en SQLite.
               await window.weekwork.moverTarjeta(idTarjeta, idContenedor);
+              setActualizar(!actualizar);
             } catch (error) {
-              // Si falla, recuperamos el estado anterior.
               restaurarEstado(anterior);
 
               console.error('Error al mover tarjeta:', error);
@@ -238,11 +282,11 @@ export default function Home() {
                       </button>
                     </div>
 
-                    <div className="flex-1 min-h-0 overflow-y-auto scroll-personalizado">
+                    <div className="flex flex-col flex-1 min-h-0 overflow-y-auto scroll-personalizado items-center h-[51vh] ">
                       {empleados.map((empleado) => (
                         <div
                           key={empleado.id}
-                          className="flex flex-col items-center mt-2"
+                          className="flex flex-col items-center mt-2 w-40 h-10 "
                         >
                           <button className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]">
                             {empleado.nombre}
@@ -275,7 +319,7 @@ export default function Home() {
                           {empleadosAgrupados.map((empleado) => (
                             <div
                               key={empleado.id}
-                              className="relative w-40 h-10"
+                              className="relative w-40 h-10 flex gap-2"
                             >
                               {empleado.tarjetas.map((tarjeta, index) => (
                                 <div
@@ -287,6 +331,7 @@ export default function Home() {
                                 >
                                   <Tarjeta
                                     id={tarjeta.id}
+                                    id_empleado={empleado.id}
                                     nombre={empleado.nombre}
                                     activa={index === 0}
                                   />

@@ -1,19 +1,28 @@
+import { useDraggable } from '@dnd-kit/react';
 
-import { useDraggable } from "@dnd-kit/react";
+export default function Tarjeta({ id, nombre, id_empleado, activa = true }) {
+  const { ref } = useDraggable({
+    id,
+    disabled: !activa,
+  });
 
-export default function Tarjeta({ id, nombre, activa = true }) {
+  function generarColor(id) {
+    const hue = (id * 137.508) % 360;
 
-    const { ref } = useDraggable({
-        id,
-        disabled: !activa
-    });
+    return `hsl(${hue}, 65%, 55%)`;
+  }
 
-    return (
-        <div
-            ref={ref}
-            className="w-40 h-10 bg-purple rounded-2xl p-2 truncate text-[18px] flex justify-center border border-border"
-        >
-            {nombre}
-        </div>
-    );
+  const color = generarColor(id_empleado)
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        backgroundColor: color
+      }}
+      className="w-40 h-10 text-panel font-bold rounded-2xl p-2 text-[18px] flex justify-center border border-border"
+    >
+      <p className='truncate' >{nombre}</p>
+    </div>
+  );
 }

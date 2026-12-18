@@ -18,6 +18,15 @@ export async function obtenerTarjetas(prisma) {
   }
 }
 
+export async function obtenerCantidadTarjetas(prisma) {
+  try {
+    return await prisma.tarjetas.count();
+  } catch (error) {
+    console.error('Error al obtener tarjetas:', error);
+    throw error;
+  }
+}
+
 export async function moverTarjeta(prisma, idTarjeta, idContenedor) {
   return await prisma.$transaction(async (tx) => {
     const contenedorActual = await tx.contenedores.findUnique({
@@ -61,7 +70,17 @@ export async function moverTarjeta(prisma, idTarjeta, idContenedor) {
 }
 
 export async function quitarAsignaciones(prisma) {
-  await prisma.contenedores.updateMany({
+  return await prisma.contenedores.updateMany({
     data: { id_tarjeta: null }
+  })
+}
+
+export async function contarContenedores(prisma) {
+  return await prisma.contenedores.count()
+}
+
+export async function contarContenedoresAsignados(prisma) {
+  return await prisma.contenedores.count({
+    where: { id_tarjeta: { not: null } }
   })
 }
