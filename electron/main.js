@@ -13,6 +13,7 @@ import {
 import { borrarHorario, crearHorarios, obtenerHorarios } from './../controllers/horariosControllers.js';
 import { obtenerDias } from './../controllers/diasControllers.js'
 import { contarContenedores, contarContenedoresAsignados, moverTarjeta, obtenerCantidadTarjetas, obtenerTarjetas, quitarAsignaciones } from '../controllers/dragAndDropController.js';
+import { guardarSemana, obtenerSemanaGuardada } from '../controllers/registroController.js';
 
 const adapter = new PrismaBetterSqlite3({
   url: 'file:./database/gestion_horarios.db',
@@ -150,6 +151,14 @@ app.whenReady().then(async () => {
 
   ipcMain.handle('tarjetas:contar', async () => {
     return await obtenerCantidadTarjetas(prisma);
+  });
+
+  ipcMain.handle('semana:guardar', async (event, datos) => {
+    return await guardarSemana(prisma, datos);
+  });
+
+  ipcMain.handle('semana:obtener', async () => {
+    return await obtenerSemanaGuardada(prisma);
   });
 
   if (process.argv.includes('--seed')) {

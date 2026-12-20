@@ -4,6 +4,7 @@ import { useActualizarStore } from './store/ActualizarStore';
 import Swal from 'sweetalert2';
 import Tarjeta from './Tarjeta';
 import { useMoverTarjetaStore } from './store/moverTarjetaStore';
+import { crearRegistroSemana } from './utils/crearRegistroSemana';
 
 export default function Horarios() {
   const [idTarjeta, setIdTarjeta] = useState('horario-0');
@@ -39,23 +40,29 @@ export default function Horarios() {
   }, []);
 
   useEffect(() => {
-    const date = new Date();
+    const fecha = new Date();
 
-    const dia = String(date.getDate()).padStart(2, '0');
-    const mes = String(date.getMonth() + 1).padStart(2, '0');
-    const anio = date.getFullYear();
+    const diaSemana = fecha.getDay();
+    const diasHastaLunes = diaSemana === 0 ? 1 : 8 - diaSemana;
 
-    setFecha(`${anio}-${mes}-${dia}`);
+    fecha.setDate(fecha.getDate() + diasHastaLunes);
 
-    date.setDate(date.getDate() + 6);
+    const fechaInicio = new Date(fecha);
+    const fechaFin = new Date(fecha);
 
-    const diaFinal = String(date.getDate()).padStart(2, '0');
-    const mesFinal = String(date.getMonth() + 1).padStart(2, '0');
-    const anioFinal = date.getFullYear();
+    fechaFin.setDate(fechaFin.getDate() + 6);
 
-    setFechaFinal(`${anioFinal}-${mesFinal}-${diaFinal}`);
+    const formatoFecha = (date) => {
+      const dia = String(date.getDate()).padStart(2, '0');
+      const mes = String(date.getMonth() + 1).padStart(2, '0');
+      const anio = date.getFullYear();
+
+      return `${anio}-${mes}-${dia}`;
+    };
+
+    setFecha(formatoFecha(fechaInicio));
+    setFechaFinal(formatoFecha(fechaFin));
   }, []);
-
   const borrar_Horario = async (id) => {
     Swal.fire({
       title: `Quieres eliminar <span className="text-red-400" >Horario seleccinado</span>`,
@@ -117,6 +124,34 @@ export default function Horarios() {
     }
   };
 
+  const CrearRegistroHorario = async () => {
+    try {
+      const registro = crearRegistroSemana(dias, horarios);
+
+      const resultado = await window.weekwork.guardarSemana({
+        registro,
+        fechaInicio: fecha,
+        fechaFin: fechaFinal,
+      });
+
+      console.log('Semana guardada:', resultado);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Horario guardado',
+        text: 'La fotografía semanal se guardó correctamente.',
+      });
+    } catch (error) {
+      console.error('Error al guardar la semana:', error);
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Error al guardar',
+        text: error.message,
+      });
+    }
+  };
+
   return (
     <>
       <div className="flex justify-between">
@@ -136,12 +171,18 @@ export default function Horarios() {
             value={fechaFinal}
           />
         </div>
-        <div>
+        <div className="flex gap-5">
           <button
             onClick={quitarAsignaciones}
             className="px-4 py-2 border border-border rounded-3xl bg-primary text-panel cursor-pointer font-bold "
           >
             Quitar asignaciones
+          </button>
+          <button
+            onClick={CrearRegistroHorario}
+            className="px-4 py-2 border border-border rounded-3xl bg-primary text-panel cursor-pointer font-bold"
+          >
+            Guardar horario
           </button>
         </div>
       </div>

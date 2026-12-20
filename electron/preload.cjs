@@ -32,4 +32,8 @@ contextBridge.exposeInMainWorld('weekwork', {
 
   obtenerCantidadtarjetas: () => ipcRenderer.invoke('tarjetas:contar'),
 
+  guardarSemana: (datos) => ipcRenderer.invoke('semana:guardar', datos),
+
+  obtenerSemanaGuardada: () => ipcRenderer.invoke('semana:obtener'),
+
 });

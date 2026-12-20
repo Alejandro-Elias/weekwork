@@ -7,7 +7,7 @@ import { AltaEmpleado } from './AltaEmpleado';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import { useActualizarStore } from './store/ActualizarStore';
-import { useEmpleadosStore } from './store/EmpleadosStore';
+import { useEmpleadoIdStore, useEmpleadosStore } from './store/EmpleadosStore';
 import Contenedor from './Contenedor';
 import Tarjeta from './Tarjeta';
 import { CrearHorario } from './CrearHorario';
@@ -33,6 +33,9 @@ export default function Home() {
   const empleados = useEmpleadosStore((state) => state.empleados);
   const setEmpleados = useEmpleadosStore((state) => state.setEmpleados);
 
+  const idEmpleado = useEmpleadoIdStore((state) => state.idEmpleado);
+  const setIdEmpleado = useEmpleadoIdStore((state) => state.setIdEmpleado);
+
   async function contarTarjetas() {
     try {
       const resultado = await window.weekwork.obtenerCantidadtarjetas();
@@ -46,6 +49,7 @@ export default function Home() {
   useEffect(() => {
     contarTarjetas();
   }, [actualizar]);
+  
 
   async function contarContenedores() {
     try {
@@ -129,8 +133,7 @@ export default function Home() {
         empleado.tarjetas.push({ id: tarjeta.id });
       }
     });
-    console.log(empleadosAgrupados);
-    
+
     setEmpleadosAgrupados(arrayAgrupadas);
   }, [tarjetas, empleados]);
 
@@ -210,7 +213,9 @@ export default function Home() {
                   icon="fa-solid fa-clock"
                 />
                 <div>
-                  <h2 className="text-2xl">{contenedoresAsignados} / {cantidadTarjetas}</h2>
+                  <h2 className="text-2xl">
+                    {contenedoresAsignados} / {cantidadTarjetas}
+                  </h2>
                   <p className="text-[14px]">Tarjetas Asignadas</p>
                 </div>
               </div>
@@ -264,7 +269,7 @@ export default function Home() {
               <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
                 {configuracion === 'Empleados' ? (
                   <div>
-                    <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                    <div onClick={() => { setIdEmpleado(0) }} className="flex flex-col items-center pb-4 border-b border-border shrink-0">
                       <FontAwesomeIcon
                         className="text-primary mb-1"
                         size="3x"
@@ -288,7 +293,10 @@ export default function Home() {
                           key={empleado.id}
                           className="flex flex-col items-center mt-2 w-40 h-10 "
                         >
-                          <button className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]">
+                          <button
+                            onClick={() => {setIdEmpleado(empleado.id)}}
+                            className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]"
+                          >
                             {empleado.nombre}
                           </button>
                         </div>
