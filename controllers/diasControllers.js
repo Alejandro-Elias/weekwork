@@ -1,10 +1,10 @@
 export async function obtenerDias(prisma) {
   try {
-    const dias = await prisma.dias.findMany();
-
+    const dias = await prisma.dia.findMany();
+      
     return dias;
   } catch (error) {
-    error.log('Error al obtener los dias', error);
+    console.error('Error al obtener los dias', error);
     throw error;
   }
 }

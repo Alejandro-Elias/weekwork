@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import Contenedor from './Contenedor';
 import { useActualizarStore } from './store/ActualizarStore';
@@ -22,16 +23,19 @@ export default function Horarios() {
   const setActualizar = useActualizarStore((state) => state.setActualizar);
 
   useEffect(() => {
+    console.log('Horarios cargados:', horarios);
+  }, [horarios]);
+
+  useEffect(() => {
     cargarHorarios();
   }, [actualizar, cargarHorarios]);
 
   async function cargarDias() {
     try {
       const resultado = await window.weekwork.obtenerDias();
-
       setDias(resultado);
     } catch (error) {
-      console.error('Error al cargar horarios:', error);
+      console.error('Error al cargar días:', error);
     }
   }
 
@@ -63,9 +67,10 @@ export default function Horarios() {
     setFecha(formatoFecha(fechaInicio));
     setFechaFinal(formatoFecha(fechaFin));
   }, []);
+
   const borrar_Horario = async (id) => {
     Swal.fire({
-      title: `Quieres eliminar <span className="text-red-400" >Horario seleccinado</span>`,
+      title: `Quieres eliminar <span className="text-red-400">Horario seleccinado</span>`,
       text: 'Esta accion es permanente y no se puede deshacer!',
       icon: 'warning',
       showCancelButton: true,
@@ -85,6 +90,7 @@ export default function Horarios() {
           showConfirmButton: false,
           timer: 1500,
         });
+
         await window.weekwork.borrarHorario(id);
         cargarHorarios();
         setActualizar(!actualizar);
@@ -115,12 +121,13 @@ export default function Horarios() {
             showConfirmButton: false,
             timer: 1500,
           });
+
           await window.weekwork.quitarAsignaciones();
           setActualizar(!actualizar);
         }
       });
     } catch (error) {
-      console.error('fallo quitar asignacioes', error);
+      console.error('fallo quitar asignaciones', error);
     }
   };
 
@@ -171,13 +178,15 @@ export default function Horarios() {
             value={fechaFinal}
           />
         </div>
+
         <div className="flex gap-5">
           <button
             onClick={quitarAsignaciones}
-            className="px-4 py-2 border border-border rounded-3xl bg-primary text-panel cursor-pointer font-bold "
+            className="px-4 py-2 border border-border rounded-3xl bg-primary text-panel cursor-pointer font-bold"
           >
             Quitar asignaciones
           </button>
+
           <button
             onClick={CrearRegistroHorario}
             className="px-4 py-2 border border-border rounded-3xl bg-primary text-panel cursor-pointer font-bold"
@@ -189,54 +198,48 @@ export default function Horarios() {
 
       <div className="flex flex-col w-full h-[60vh] gap-2 mt-10 ml-6 shrink-0 p-2">
         <div className="overflow-y-auto overflow-x-hidden scroll-personalizado">
-          {dias.map((dia, index) => {
+          {dias.map((dia) => {
             return (
               <div key={dia.id}>
-                <div className="w-full  border-b border-border mb-4">
+                <div className="w-full border-b border-border mb-4">
                   <h3 className="text-4xl">{dia.nombre}</h3>
                 </div>
+
                 {horarios
-                  .filter((horario) => horario.id_dia === dia.id)
+                  .filter((horario) => horario.idDia === dia.id)
                   .map((horario) => {
                     return (
                       <div
                         key={horario.id}
                         className="flex flex-row-reverse items-center justify-between group"
                       >
-                        <div className="w-0 group-hover:w-12 h-full justify-center flex mb-4 text-center h- bg-red-500 transition-all duration-500  rounded-l-4xl ">
+                        <div className="w-0 group-hover:w-12 h-full justify-center flex mb-4 text-center bg-red-500 transition-all duration-500 rounded-l-4xl">
                           <button
                             onClick={() => borrar_Horario(horario.id)}
-                            className="cursor-pointer w-full h-full mr-2.5 py-3 "
+                            className="cursor-pointer w-full h-full mr-2.5 py-3"
                           >
                             X
                           </button>
                         </div>
-                        <div className="flex h-full gap-8 ">
-                          <div className=" my-auto h-full">
-                            <p className="ml-4 block h-full ">
+
+                        <div className="flex h-full gap-8">
+                          <div className="my-auto h-full">
+                            <p className="ml-4 block h-full">
                               {horario.horarioEntrada} - {horario.horarioSalida}
                             </p>
                           </div>
-                          <div
-                            className="flex items-center gap-5 flex-wrap my-auto p-2"
-                            key={horario.id}
-                          >
+
+                          <div className="flex items-center gap-5 flex-wrap my-auto p-2">
                             {horario.contenedores.map((contenedor) => (
                               <Contenedor
                                 key={contenedor.id}
                                 id={contenedor.id}
                               >
-                                {contenedor.tarjetas && (
+                                {contenedor.tarjeta && (
                                   <Tarjeta
-                                    id={contenedor.tarjetas.id}
-                                    id_empleado={
-                                      contenedor.tarjetas.empleados_tarjetas[0]
-                                        .id_empleado
-                                    }
-                                    nombre={
-                                      contenedor.tarjetas.empleados_tarjetas[0]
-                                        .empleados.nombre
-                                    }
+                                    id={contenedor.tarjeta.id}
+                                    id_empleado={contenedor.tarjeta.idEmpleado}
+                                    nombre={contenedor.tarjeta.empleado.nombre}
                                   />
                                 )}
                               </Contenedor>

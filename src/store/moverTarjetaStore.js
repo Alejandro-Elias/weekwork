@@ -1,3 +1,4 @@
+
 import { create } from 'zustand';
 
 export const useMoverTarjetaStore = create((set, get) => ({
@@ -38,12 +39,12 @@ export const useMoverTarjetaStore = create((set, get) => ({
     if (!tarjeta) return null;
 
     // Si ya está en ese contenedor, no hacemos nada.
-    if (tarjeta.contenedores?.id === idContenedor) {
+    if (tarjeta.contenedor?.id === idContenedor) {
       return null;
     }
 
     // Si ya está disponible en el contenedor general, no hacemos nada.
-    if (idContenedor === 'horario-0' && !tarjeta.contenedores) {
+    if (idContenedor === 'horario-0' && !tarjeta.contenedor) {
       return null;
     }
 
@@ -51,13 +52,14 @@ export const useMoverTarjetaStore = create((set, get) => ({
     if (idContenedor === 'horario-0') {
       set({
         tarjetas: tarjetas.map((t) =>
-          t.id === idTarjeta ? { ...t, contenedores: null } : t,
+          t.id === idTarjeta ? { ...t, contenedor: null } : t,
         ),
+
         horarios: horarios.map((horario) => ({
           ...horario,
           contenedores: horario.contenedores.map((contenedor) =>
-            contenedor.id === tarjeta.contenedores?.id
-              ? { ...contenedor, tarjetas: null }
+            contenedor.id === tarjeta.contenedor?.id
+              ? { ...contenedor, tarjeta: null }
               : contenedor,
           ),
         })),
@@ -76,15 +78,16 @@ export const useMoverTarjetaStore = create((set, get) => ({
     // Actualizamos los horarios.
     const nuevosHorarios = horarios.map((horario) => ({
       ...horario,
+
       contenedores: horario.contenedores.map((contenedor) => {
         // Liberamos el contenedor de origen.
-        if (contenedor.id === tarjeta.contenedores?.id) {
-          return { ...contenedor, tarjetas: null };
+        if (contenedor.id === tarjeta.contenedor?.id) {
+          return { ...contenedor, tarjeta: null };
         }
 
         // Asignamos la tarjeta al destino.
         if (contenedor.id === idContenedor) {
-          return { ...contenedor, tarjetas: tarjeta };
+          return { ...contenedor, tarjeta };
         }
 
         return contenedor;
@@ -94,12 +97,12 @@ export const useMoverTarjetaStore = create((set, get) => ({
     // Actualizamos la relación de las tarjetas.
     const nuevasTarjetas = tarjetas.map((t) => {
       if (t.id === idTarjeta) {
-        return { ...t, contenedores: { id: idContenedor } };
+        return { ...t, contenedor: { id: idContenedor } };
       }
 
       // La tarjeta desplazada queda disponible.
-      if (t.contenedores?.id === idContenedor) {
-        return { ...t, contenedores: null };
+      if (t.contenedor?.id === idContenedor) {
+        return { ...t, contenedor: null };
       }
 
       return t;

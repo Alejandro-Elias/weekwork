@@ -49,7 +49,6 @@ export default function Home() {
   useEffect(() => {
     contarTarjetas();
   }, [actualizar]);
-  
 
   async function contarContenedores() {
     try {
@@ -90,6 +89,10 @@ export default function Home() {
   }
 
   useEffect(() => {
+    console.log(tarjetas);
+  }, [tarjetas]);
+
+  useEffect(() => {
     cargarEmpleados();
   }, [actualizar]);
 
@@ -121,9 +124,9 @@ export default function Home() {
     });
 
     tarjetas.forEach((tarjeta) => {
-      if (tarjeta.contenedores) return;
+      if (tarjeta.contenedor) return;
 
-      const idEmpleado = tarjeta.empleados_tarjetas[0].id_empleado;
+      const idEmpleado = tarjeta.idEmpleado;
 
       const empleado = arrayAgrupadas.find(
         (empleado) => empleado.id === idEmpleado,
@@ -202,7 +205,7 @@ export default function Home() {
                   icon="fa-solid fa-user-group"
                 />
                 <div>
-                  <h2 className="text-2xl">{empleados.length}</h2>
+                  <h2 className="text-2xl">{empleados?.length}</h2>
                   <p className="text-[14px]">Empleados</p>
                 </div>
               </div>
@@ -269,7 +272,12 @@ export default function Home() {
               <div className="border border-border rounded-2xl bg-panel p-4 h-[76vh] flex flex-col overflow-hidden">
                 {configuracion === 'Empleados' ? (
                   <div>
-                    <div onClick={() => { setIdEmpleado(0) }} className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                    <div
+                      onClick={() => {
+                        setIdEmpleado(0);
+                      }}
+                      className="flex flex-col items-center pb-4 border-b border-border shrink-0"
+                    >
                       <FontAwesomeIcon
                         className="text-primary mb-1"
                         size="3x"
@@ -288,13 +296,15 @@ export default function Home() {
                     </div>
 
                     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto scroll-personalizado items-center h-[51vh] ">
-                      {empleados.map((empleado) => (
+                      {empleados?.map((empleado) => (
                         <div
                           key={empleado.id}
                           className="flex flex-col items-center mt-2 w-40 h-10 "
                         >
                           <button
-                            onClick={() => {setIdEmpleado(empleado.id)}}
+                            onClick={() => {
+                              setIdEmpleado(empleado.id);
+                            }}
                             className="w-40 h-10 bg-secondary rounded-2xl p-2 truncate text-[18px]"
                           >
                             {empleado.nombre}

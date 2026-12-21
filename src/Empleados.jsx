@@ -48,7 +48,7 @@ export default function Empleados() {
   }, [actualizar]);
 
   useEffect(() => {
-    if (horarioEmpleado.length === 0 || idEmpleado === 0) {
+    if (horarioEmpleado?.length === 0 || idEmpleado === 0) {
       setHorarioPorId([]);
       return;
     }

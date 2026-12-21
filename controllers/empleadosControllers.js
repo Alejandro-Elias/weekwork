@@ -1,6 +1,6 @@
 export async function obtenerEmpleados(prisma) {
   try {
-    const empleados = await prisma.empleados.findMany();
+    const empleados = await prisma.empleado.findMany();
 
     return empleados;
   } catch (error) {
@@ -11,28 +11,22 @@ export async function obtenerEmpleados(prisma) {
 
 export async function crearEmpleado(prisma, datos) {
   try {
+    if (datos.horasSemanales % 4 !== 0) {
+      throw new Error('Las horas semanales deben ser múltiplo de 4');
+    }
+
     const modulos = datos.horasSemanales / 4;
 
-    const empleado = await prisma.empleados.create({
+    const empleado = await prisma.empleado.create({
       data: {
         nombre: datos.nombre,
         horasSemanales: datos.horasSemanales,
-        modulos: modulos,
-
-        empleados_tarjetas: {
-          create: Array.from({ length: modulos }, () => ({
-            tarjetas: {
-              create: {},
-            },
-          })),
+        tarjetas: {
+          create: Array.from({ length: modulos }, () => ({})),
         },
       },
       include: {
-        empleados_tarjetas: {
-          include: {
-            tarjetas: true,
-          },
-        },
+        tarjetas: true,
       },
     });
 
@@ -42,7 +36,6 @@ export async function crearEmpleado(prisma, datos) {
     throw error;
   }
 }
-
 
 export async function modificarEmpleado(prisma, datos) {
   try {
@@ -54,86 +47,48 @@ export async function modificarEmpleado(prisma, datos) {
       }
 
       if (datos.horasSemanales !== undefined) {
+        if (datos.horasSemanales % 4 !== 0) {
+          throw new Error('Las horas semanales deben ser múltiplo de 4');
+        }
+
         const nuevosModulos = datos.horasSemanales / 4;
 
-        // Actualizamos las horas y los módulos
         data.horasSemanales = datos.horasSemanales;
-        data.modulos = nuevosModulos;
 
-        // Averiguamos cuántas tarjetas tiene actualmente
-        const modulosActuales =
-          await tx.empleados_tarjetas.count({
-            where: { id_empleado: datos.id },
-          });
+        // Buscamos las tarjetas actuales del empleado.
+        const tarjetas = await tx.tarjeta.findMany({
+          where: { idEmpleado: datos.id },
+          include: {
+            contenedor: true,
+          },
+        });
 
-        const diferencia = nuevosModulos - modulosActuales;
+        const diferencia = nuevosModulos - tarjetas.length;
 
-        // Si necesita más tarjetas
+        // Si necesita más tarjetas.
         if (diferencia > 0) {
-          await tx.empleados.update({
-            where: { id: datos.id },
-            data: {
-              empleados_tarjetas: {
-                create: Array.from(
-                  { length: diferencia },
-                  () => ({
-                    tarjetas: {
-                      create: {},
-                    },
-                  }),
-                ),
-              },
-            },
+          await tx.tarjeta.createMany({
+            data: Array.from({ length: diferencia }, () => ({
+              idEmpleado: datos.id,
+            })),
           });
         }
 
-        // Si necesita menos tarjetas
+        // Si necesita menos tarjetas.
         if (diferencia < 0) {
-          const relaciones =
-            await tx.empleados_tarjetas.findMany({
-              where: { id_empleado: datos.id },
-              include: {
-                tarjetas: {
-                  include: {
-                    contenedores: true,
-                  },
-                },
-              },
-            });
-
-          // Primero elegimos tarjetas que no estén asignadas.
-          // Así conservamos las asignaciones existentes siempre que sea posible.
-          relaciones.sort((a, b) => {
+          // Primero elegimos las tarjetas que no están asignadas.
+          tarjetas.sort((a, b) => {
             return (
-              Number(Boolean(a.tarjetas.contenedores)) -
-              Number(Boolean(b.tarjetas.contenedores))
+              Number(Boolean(a.contenedor)) -
+              Number(Boolean(b.contenedor))
             );
           });
 
-          const eliminar = relaciones.slice(0, Math.abs(diferencia));
+          const eliminar = tarjetas.slice(0, Math.abs(diferencia));
 
-          const idsRelaciones = eliminar.map((r) => r.id);
-          const idsTarjetas = eliminar.map((r) => r.id_tarjeta);
+          const idsTarjetas = eliminar.map((tarjeta) => tarjeta.id);
 
-          // Liberamos los contenedores que tengan esas tarjetas
-          await tx.contenedores.updateMany({
-            where: {
-              id_tarjeta: { in: idsTarjetas },
-            },
-            data: {
-              id_tarjeta: null,
-            },
-          });
-
-          // Eliminamos las relaciones empleado-tarjeta
-          await tx.empleados_tarjetas.deleteMany({
-            where: {
-              id: { in: idsRelaciones },
-            },
-          });
-
-          // Eliminamos las tarjetas
-          await tx.tarjetas.deleteMany({
+          await tx.tarjeta.deleteMany({
             where: {
               id: { in: idsTarjetas },
             },
@@ -141,8 +96,7 @@ export async function modificarEmpleado(prisma, datos) {
         }
       }
 
-      // Actualizamos los datos del empleado
-      return await tx.empleados.update({
+      return await tx.empleado.update({
         where: { id: datos.id },
         data,
       });
@@ -153,47 +107,36 @@ export async function modificarEmpleado(prisma, datos) {
   }
 }
 
-
-
 export async function borrarEmpleado(prisma, id) {
   return await prisma.$transaction(async (tx) => {
-
-    const relaciones = await tx.empleados_tarjetas.findMany({
-      where: { id_empleado: id },
-      select: { id_tarjeta: true },
+    // Buscamos las tarjetas pertenecientes al empleado.
+    const tarjetas = await tx.tarjeta.findMany({
+      where: { idEmpleado: id },
+      select: { id: true },
     });
 
-    const idsTarjetas = relaciones.map(
-      (relacion) => relacion.id_tarjeta
-    );
+    const idsTarjetas = tarjetas.map((tarjeta) => tarjeta.id);
 
-    await tx.horarios_empleados.deleteMany({
-      where: { id_empleado: id },
-    });
-
-    await tx.contenedores.updateMany({
+    // Liberamos los contenedores que tengan esas tarjetas.
+    await tx.contenedor.updateMany({
       where: {
-        id_tarjeta: { in: idsTarjetas },
+        idTarjeta: { in: idsTarjetas },
       },
       data: {
-        id_tarjeta: null,
+        idTarjeta: null,
       },
     });
 
-    await tx.empleados_tarjetas.deleteMany({
-      where: { id_empleado: id },
-    });
-
-    await tx.tarjetas.deleteMany({
+    // Eliminamos las tarjetas del empleado.
+    await tx.tarjeta.deleteMany({
       where: {
-        id: { in: idsTarjetas },
+        idEmpleado: id,
       },
     });
 
-    return await tx.empleados.delete({
+    // Eliminamos el empleado.
+    return await tx.empleado.delete({
       where: { id },
     });
   });
 }
-
-

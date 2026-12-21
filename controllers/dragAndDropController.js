@@ -1,13 +1,9 @@
 export async function obtenerTarjetas(prisma) {
   try {
-    const tarjetas = await prisma.tarjetas.findMany({
+    const tarjetas = await prisma.tarjeta.findMany({
       include: {
-        empleados_tarjetas: {
-          include: {
-            empleados: true,
-          },
-        },
-        contenedores: true,
+        empleado: true,
+        contenedor: true,
       },
     });
 
@@ -20,30 +16,31 @@ export async function obtenerTarjetas(prisma) {
 
 export async function obtenerCantidadTarjetas(prisma) {
   try {
-    return await prisma.tarjetas.count();
+    return await prisma.tarjeta.count();
   } catch (error) {
     console.error('Error al obtener tarjetas:', error);
     throw error;
   }
 }
 
+
 export async function moverTarjeta(prisma, idTarjeta, idContenedor) {
   return await prisma.$transaction(async (tx) => {
-    const contenedorActual = await tx.contenedores.findUnique({
-      where: { id_tarjeta: idTarjeta },
+    const contenedorActual = await tx.contenedor.findUnique({
+      where: { idTarjeta: idTarjeta },
     });
 
     if (idContenedor === 'horario-0') {
       if (contenedorActual) {
-        await tx.contenedores.update({
+        await tx.contenedor.update({
           where: { id: contenedorActual.id },
-          data: { id_tarjeta: null },
+          data: { idTarjeta: null },
         });
       }
       return;
     }
 
-    const contenedorDestino = await tx.contenedores.findUnique({
+    const contenedorDestino = await tx.contenedor.findUnique({
       where: { id: idContenedor },
     });
 
@@ -56,31 +53,31 @@ export async function moverTarjeta(prisma, idTarjeta, idContenedor) {
     }
 
     if (contenedorActual) {
-      await tx.contenedores.update({
+      await tx.contenedor.update({
         where: { id: contenedorActual.id },
-        data: { id_tarjeta: null },
+        data: { idTarjeta: null },
       });
     }
 
-    await tx.contenedores.update({
+    await tx.contenedor.update({
       where: { id: idContenedor },
-      data: { id_tarjeta: idTarjeta },
+      data: { idTarjeta: idTarjeta },
     });
   });
 }
 
-export async function quitarAsignaciones(prisma) {
-  return await prisma.contenedores.updateMany({
-    data: { id_tarjeta: null }
-  })
-}
 
+export async function quitarAsignaciones(prisma) {
+  return await prisma.contenedor.updateMany({
+    data: { idTarjeta: null },
+  });
+}
 export async function contarContenedores(prisma) {
-  return await prisma.contenedores.count()
+  return await prisma.contenedor.count()
 }
 
 export async function contarContenedoresAsignados(prisma) {
-  return await prisma.contenedores.count({
-    where: { id_tarjeta: { not: null } }
+  return await prisma.contenedor.count({
+    where: { idTarjeta: { not: null } }
   })
 }

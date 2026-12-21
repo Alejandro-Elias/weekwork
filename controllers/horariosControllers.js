@@ -1,4 +1,4 @@
-export async function crearHorarios(prisma, datos) {
+export async function crearHorarios(prisma, datos) {    
   if (
     !datos.id_dia ||
     !datos.horaEntrada ||
@@ -10,18 +10,19 @@ export async function crearHorarios(prisma, datos) {
   }
 
   try {
-    const horarios = await prisma.horarios.create({
+    const horarios = await prisma.horario.create({
       data: {
         horarioEntrada: datos.horaEntrada,
         horarioSalida: datos.horaSalida,
-        id_dia: datos.id_dia,
-        cantidadEmpleados: datos.cantidadEmpleados,
+        dia: {
+  connect: { id: datos.id_dia },
+},
 
         contenedores: {
           create: Array.from({ length: datos.cantidadEmpleados }, () => ({})),
         },
       },
-    });
+    });    
 
     return horarios;
   } catch (error) {
@@ -32,17 +33,13 @@ export async function crearHorarios(prisma, datos) {
 
 export async function obtenerHorarios(prisma) {
   try {
-    const horarios = await prisma.horarios.findMany({
+    const horarios = await prisma.horario.findMany({
       include: {
         contenedores: {
           include: {
-            tarjetas: {
+            tarjeta: {
               include: {
-                empleados_tarjetas: {
-                  include: {
-                    empleados: true,
-                  },
-                },
+                empleado: true,
               },
             },
           },
@@ -57,26 +54,7 @@ export async function obtenerHorarios(prisma) {
 }
 
 export async function borrarHorario(prisma, id) {
-  return await prisma.$transaction(async (tx) => {
-    const contenedores = await tx.contenedores.findMany({
-      where: { id_horario: id },
-      select: { id: true },
-    });
-
-    const idsContenedores = contenedores.map((contenedor) => contenedor.id);
-
-    await tx.horarios_empleados.deleteMany({
-      where: {
-        id_contenedor: { in: idsContenedores },
-      },
-    });
-
-    await tx.contenedores.deleteMany({
-      where: { id_horario: id },
-    });
-
-    return await tx.horarios.delete({
-      where: { id },
-    });
+  return await prisma.horario.delete({
+    where: { id },
   });
 }
