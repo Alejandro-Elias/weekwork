@@ -75,7 +75,7 @@ body,
   overflow: hidden;
 }
 
-input[type="time"], input[type="date"] {
+input[type="time"], input[type="date"], select {
   color-scheme: dark;
   background-color: #1e293b;
   color: #f1f5f9;

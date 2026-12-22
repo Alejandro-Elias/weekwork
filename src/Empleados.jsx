@@ -13,13 +13,14 @@ export default function Empleados() {
   const [horasSModificado, setHorasSModificado] = useState('');
   const [modificable, setModificable] = useState(false);
   const [id, setId] = useState(null);
-  const [horarioPorId, setHorarioPorId] = useState([]);
+  const [fechaInicio, setFechaInicio] = useState(null);
+  const [version, setVersion] = useState(null);
+  const [maniana, setManiana] = useState('');
 
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
 
   const idEmpleado = useEmpleadoIdStore((state) => state.idEmpleado);
-  const setIdEmpleado = useEmpleadoIdStore((state) => state.setIdEmpleado);
 
   const horarioEmpleado = useHorarioEmpleadoStore(
     (state) => state.horarioEmpleado,
@@ -30,12 +31,18 @@ export default function Empleados() {
 
   const empleados = useEmpleadosStore((state) => state.empleados);
 
-  async function obtenerSemanaGuardada() {
+  async function obtenerSemanaGuardada(fechaInicio, empleadoId, numeroVersion) {
     try {
-      const resultado = await window.weekwork.obtenerSemanaGuardada();
+      if (empleadoId === 0) {
+        return;
+      }
+      const resultado = await window.weekwork.obtenerHorariosEmpleado(
+        fechaInicio,
+        empleadoId,
+        numeroVersion ? Number(numeroVersion) : null,
+      );
 
       console.log(resultado);
-      
 
       setHorarioEmpleado(resultado);
     } catch (error) {
@@ -44,66 +51,22 @@ export default function Empleados() {
   }
 
   useEffect(() => {
-    obtenerSemanaGuardada();
-  }, [actualizar]);
+    const hoy = new Date();
 
-  useEffect(() => {
-    if (horarioEmpleado?.length === 0 || idEmpleado === 0) {
-      setHorarioPorId([]);
-      return;
-    }
+    const maniana = new Date(hoy);
+    maniana.setDate(maniana.getDate() + 1);
 
-    const resultado = JSON.parse(horarioEmpleado[0].registro);
-
-    const horariosEncontrados = [];
-
-    resultado.dias.forEach((dia) => {
-      dia.turnos.forEach((turno) => {
-        const empleado = turno.empleados.find(
-          (empleado) => empleado.id === idEmpleado,
-        );
-
-        if (empleado) {
-          horariosEncontrados.push({
-            dia: dia.nombre,
-            idDia: dia.idDia,
-            horarioEntrada: turno.entrada,
-            horarioSalida: turno.salida,
-            empleado: empleado,
-          });
-        }
-      });
+    const nombreDia = maniana.toLocaleDateString('es-AR', {
+      weekday: 'long',
     });
 
-    setHorarioPorId(horariosEncontrados);
-  }, [horarioEmpleado, idEmpleado]);
-
-  useEffect(() => {
-    if (horarioPorId.length > 0) {
-      console.log(horarioPorId);
-    }
-  }, [horarioPorId]);
-
-  const horariosAgrupados = horarioPorId.reduce((acumulador, horario) => {
-    let dia = acumulador.find((item) => item.idDia === horario.idDia);
-
-    if (!dia) {
-      dia = {
-        idDia: horario.idDia,
-        nombre: horario.dia,
-        turnos: [],
-      };
-
-      acumulador.push(dia);
-    }
-
-    dia.turnos.push({
-      entrada: horario.horarioEntrada,
-      salida: horario.horarioSalida,
-    });
-
-    return acumulador;
+    setFechaInicio(hoy.toLocaleDateString('en-CA'));
+    setManiana(nombreDia);
   }, []);
+
+  useEffect(() => {
+    obtenerSemanaGuardada(fechaInicio, idEmpleado, version);
+  }, [actualizar, fechaInicio, idEmpleado, version]);
 
   const HandleModificar = async (e, id) => {
     setId(id);
@@ -121,8 +84,6 @@ export default function Empleados() {
       if (horasSModificado.length > 0) {
         modificar.horasSemanales = parseInt(horasSModificado, 10);
       }
-
-      console.log(modificar);
 
       await window.weekwork.modificarEmpleado(modificar);
 
@@ -157,6 +118,29 @@ export default function Empleados() {
       }
     });
   };
+
+  const horariosAgrupados = (horarioEmpleado?.detalles ?? []).reduce(
+    (dias, horario) => {
+      let dia = dias.find((item) => item.nombreDia === horario.nombreDia);
+
+      if (!dia) {
+        dia = {
+          nombreDia: horario.nombreDia,
+          horarios: [],
+        };
+
+        dias.push(dia);
+      }
+
+      dia.horarios.push({
+        horarioEntrada: horario.horarioEntrada,
+        horarioSalida: horario.horarioSalida,
+      });
+
+      return dias;
+    },
+    [],
+  );
 
   {
     if (idEmpleado === 0) {
@@ -239,18 +223,76 @@ export default function Empleados() {
       );
     } else {
       return (
-        <div>
-          {horariosAgrupados.map((dia) => (
-            <div key={dia.idDia}>
-              <h2 className="text-primary">{dia.nombre}</h2>
-
-              {dia.turnos.map((turno, index) => (
-                <p key={index}>
-                  {turno.entrada} - {turno.salida}
-                </p>
-              ))}
+        <div className="p-4">
+          <div className="flex flex-col gap-6">
+            <h2 className="text-3xl">Buscar Horarios Guardados</h2>
+            <div className="flex items-center gap-6">
+              <label htmlFor="date"> Fecha inicio de semana </label>
+              <input
+                onChange={(e) => setFechaInicio(e.target.value)}
+                id="date"
+                type="date"
+              />
+              <label htmlFor="version">Version</label>
+              <select
+                onChange={(e) => {
+                  setVersion(e.target.value);
+                }}
+                className="text-center"
+                name="version"
+                id="verion"
+              >
+                <option value="Elija Version">Elije una version</option>
+                {horarioEmpleado?.versiones?.length > 0 &&
+                  horarioEmpleado.versiones.map((version) => (
+                    <option key={version.id} value={version.numeroVersion}>
+                      {version.numeroVersion}
+                    </option>
+                  ))}
+              </select>
             </div>
-          ))}
+            <div>
+              {horarioEmpleado?.detalles?.length > 0 && (
+                <p>
+                  {`Horario de `}{' '}
+                  <span className="font-bold text-primary text-[22px]">
+                    {horarioEmpleado.detalles[0].nombreEmpleado}
+                  </span>{' '}
+                  {` de la semana del `}{' '}
+                  <span className="font-bold text-primary text-[22px]">
+                    {horarioEmpleado.fechaInicio.toLocaleDateString('es-AR')}
+                  </span>{' '}
+                  {` al `}{' '}
+                  <span className="font-bold text-primary text-[22px]">
+                    {horarioEmpleado.fechaFin.toLocaleDateString('es-AR')}
+                  </span>{' '}
+                  {` creado por `}{' '}
+                  <span className="font-bold text-primary text-[22px]">
+                    {horarioEmpleado.nombreAdministrador}
+                  </span>{' '}
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col gap-4">
+              {horarioEmpleado?.detalles?.length > 0 &&
+                horariosAgrupados.map((dia) => (
+                  <div
+                    className="flex items-baseline gap-6"
+                    key={dia.nombreDia}
+                  >
+                    <h3 className={`text-primary font-bold ${maniana.toLowerCase() === dia.nombreDia.toLowerCase() ? 'text-4xl' : 'text-2xl' } `}>
+                      {dia.nombreDia}
+                    </h3>
+
+                    {dia.horarios.map((horario, index) => (
+                      <p className={`${maniana.toLowerCase() === dia.nombreDia.toLowerCase() ? 'text-4xl' : 'text-[20px]' }`} key={index}>
+                        {horario.horarioEntrada} - {horario.horarioSalida}
+                      </p>
+                    ))}
+                  </div>
+                ))}
+            </div>
+          </div>
         </div>
       );
     }

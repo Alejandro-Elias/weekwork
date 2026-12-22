@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Contenedor from './Contenedor';
 import { useActualizarStore } from './store/ActualizarStore';
@@ -21,10 +20,6 @@ export default function Horarios() {
 
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
-
-  useEffect(() => {
-    console.log('Horarios cargados:', horarios);
-  }, [horarios]);
 
   useEffect(() => {
     cargarHorarios();
@@ -132,32 +127,58 @@ export default function Horarios() {
   };
 
   const CrearRegistroHorario = async () => {
-    try {
-      const registro = crearRegistroSemana(dias, horarios);
+  try {
+    const detalles = [];
 
-      const resultado = await window.weekwork.guardarSemana({
-        registro,
-        fechaInicio: fecha,
-        fechaFin: fechaFinal,
-      });
+    dias.forEach((dia, indice) => {
+      const fechaDia = new Date(`${fecha}T00:00:00`);
+      fechaDia.setDate(fechaDia.getDate() + indice);
 
-      console.log('Semana guardada:', resultado);
+      horarios
+        .filter((horario) => horario.idDia === dia.id)
+        .forEach((horario) => {
+          horario.contenedores.forEach((contenedor) => {
+            if (!contenedor.tarjeta) return;
 
-      Swal.fire({
-        icon: 'success',
-        title: 'Horario guardado',
-        text: 'La fotografía semanal se guardó correctamente.',
-      });
-    } catch (error) {
-      console.error('Error al guardar la semana:', error);
+            detalles.push({
+              idEmpleado: contenedor.tarjeta.empleado.id,
+              nombreEmpleado: contenedor.tarjeta.empleado.nombre,
+              fecha: fechaDia,
+              nombreDia: dia.nombre,
+              horarioEntrada: horario.horarioEntrada,
+              horarioSalida: horario.horarioSalida,
+            });
+          });
+        });
+    });
 
-      Swal.fire({
-        icon: 'error',
-        title: 'Error al guardar',
-        text: error.message,
-      });
-    }
-  };
+    const datos = {
+      fechaInicio: new Date(`${fecha}T00:00:00`),
+      fechaFin: new Date(`${fechaFinal}T00:00:00`),
+      idAdministrador: 1,
+      nombreAdministrador: 'Administrador',
+      detalles,
+    };
+
+    const resultado = await window.weekwork.guardarSemana(datos);
+
+    console.log('Semana guardada:', resultado);
+
+    Swal.fire({
+      icon: 'success',
+      title: 'Horario guardado',
+      text: `La planificación se guardó correctamente. Versión ${resultado.numeroVersion}.`,
+    });
+  } catch (error) {
+    console.error('Error al guardar la semana:', error);
+
+    Swal.fire({
+      icon: 'error',
+      title: 'Error al guardar',
+      text: error.message,
+    });
+  }
+};
 
   return (
     <>

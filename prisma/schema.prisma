@@ -103,6 +103,7 @@ model Planificacion {
 model DetallePlanificacion {
   id              Int      @id @default(autoincrement())
   idPlanificacion Int      @map("id_planificacion")
+  idEmpleado      Int      @map("id_empleado")
   nombreEmpleado  String   @map("nombre_empleado")
   fecha           DateTime
   nombreDia       String   @map("nombre_dia")
@@ -111,6 +112,7 @@ model DetallePlanificacion {
 
   planificacion Planificacion @relation(fields: [idPlanificacion], references: [id], onDelete: Cascade)
 
+  @@index([idEmpleado])
   @@unique([idPlanificacion, nombreEmpleado, fecha, horarioEntrada, horarioSalida])
   @@index([idPlanificacion])
   @@map("detalle_planificacion")

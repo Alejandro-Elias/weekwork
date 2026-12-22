@@ -34,6 +34,8 @@ contextBridge.exposeInMainWorld('weekwork', {
 
   guardarSemana: (datos) => ipcRenderer.invoke('semana:guardar', datos),
 
-  obtenerSemanaGuardada: () => ipcRenderer.invoke('semana:obtener'),
+  obtenerHorariosEmpleado: (idEmpleado, fecha, numeroVersion) => ipcRenderer.invoke('HorariosEmpleado:obtener', idEmpleado, fecha, numeroVersion),
+
+  obtenerSemanaCompleta: ( fecha, numeroVersion) => ipcRenderer.invoke('semanaCompleta:obtener', fecha, numeroVersion),
 
 });

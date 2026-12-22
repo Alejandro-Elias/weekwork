@@ -87,11 +87,7 @@ export default function Home() {
       console.error('Error al cargar empleados:', error);
     }
   }
-
-  useEffect(() => {
-    console.log(tarjetas);
-  }, [tarjetas]);
-
+  
   useEffect(() => {
     cargarEmpleados();
   }, [actualizar]);
