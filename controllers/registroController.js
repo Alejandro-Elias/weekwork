@@ -30,6 +30,8 @@ export async function guardarSemana(prisma, datos) {
               nombreDia: detalle.nombreDia,
               horarioEntrada: detalle.horarioEntrada,
               horarioSalida: detalle.horarioSalida,
+              idSector: detalle.idSector,
+              nombreSector: detalle.nombreSector,
             })),
           },
         },
@@ -45,6 +47,8 @@ export async function guardarSemana(prisma, datos) {
     throw error;
   }
 }
+
+
 
 export async function obtenerHorariosEmpleado(
   prisma,
@@ -136,7 +140,10 @@ export async function obtenerSemanaCompleta(
   prisma,
   fecha,
   numeroVersion = 0,
+  idSector,
 ) {
+  idSector = Number(idSector) || null;
+  
   try {
     const fechaConsulta = new Date(`${fecha}T00:00:00`);
 
@@ -161,6 +168,7 @@ export async function obtenerSemanaCompleta(
       },
       include: {
         detalles: {
+          where: idSector != null ? { idSector } : {},
           orderBy: {
             fecha: 'asc',
           },
@@ -168,8 +176,26 @@ export async function obtenerSemanaCompleta(
       },
     });
 
-    return planificacion;
+    if (!planificacion) return null;
 
+    const versiones = await prisma.planificacion.findMany({
+      where: {
+        fechaInicio: planificacion.fechaInicio,
+      },
+      select: {
+        id: true,
+        numeroVersion: true,
+        nombreAdministrador: true,
+      },
+      orderBy: {
+        numeroVersion: 'desc',
+      },
+    });
+
+    return {
+      ...planificacion,
+      versiones,
+    };
   } catch (error) {
     console.error('Error al obtener la planificación semanal:', error);
     throw error;

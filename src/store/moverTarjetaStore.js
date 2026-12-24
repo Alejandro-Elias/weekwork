@@ -18,9 +18,10 @@ export const useMoverTarjetaStore = create((set, get) => ({
     }
   },
 
-  cargarHorarios: async () => {
+  cargarHorarios: async (sectorId) => {
     try {
-      const resultado = await window.weekwork.obtenerHorarios();
+      const resultado = await window.weekwork.obtenerHorarios(sectorId);
+      
       set({ horarios: resultado });
     } catch (error) {
       console.error('Error al cargar horarios:', error);

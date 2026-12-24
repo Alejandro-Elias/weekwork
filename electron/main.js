@@ -14,6 +14,7 @@ import { borrarHorario, crearHorarios, obtenerHorarios } from './../controllers/
 import { obtenerDias } from './../controllers/diasControllers.js'
 import { contarContenedores, contarContenedoresAsignados, moverTarjeta, obtenerCantidadTarjetas, obtenerTarjetas, quitarAsignaciones } from '../controllers/dragAndDropController.js';
 import { guardarSemana, obtenerHorariosEmpleado, obtenerSemanaCompleta } from '../controllers/registroController.js';
+import { obtenerSectores } from '../controllers/sectoresController.js';
 
 const adapter = new PrismaBetterSqlite3({
   url: 'file:./database/gestion_horarios.db',
@@ -121,12 +122,16 @@ app.whenReady().then(async () => {
     return await crearHorarios(prisma, datos);
   });
 
-  ipcMain.handle('horarios:obtener', async () => {
-    return await obtenerHorarios(prisma);
+  ipcMain.handle('horarios:obtener', async (event, sectorId) => {
+    return await obtenerHorarios(prisma, sectorId);
   });
 
   ipcMain.handle('dias:obtener', async () => {
     return await obtenerDias(prisma);
+  });
+
+  ipcMain.handle('sectores:obtener', async () => {
+    return await obtenerSectores(prisma);
   });
 
   ipcMain.handle('tarjetas:obtener', async () => {
@@ -161,8 +166,8 @@ app.whenReady().then(async () => {
     return await obtenerHorariosEmpleado(prisma, idEmpleado, fecha, numeroVersion);
   });
 
-  ipcMain.handle('semanaCompleta:obtener', async (event, fecha, numeroVersion) => {
-    return await obtenerSemanaCompleta(prisma, fecha, numeroVersion);
+  ipcMain.handle('semanaCompleta:obtener', async (event, fecha, numeroVersion, sectorId) => {
+    return await obtenerSemanaCompleta(prisma, fecha, numeroVersion, sectorId);
   });
 
   if (process.argv.includes('--seed')) {
@@ -181,6 +186,16 @@ app.whenReady().then(async () => {
   await crearLoading();
   await new Promise((resolve) => setTimeout(resolve, 1000));
   await prisma.$connect();
+  const planificaciones = await prisma.planificacion.findMany({
+  select: {
+    id: true,
+    fechaInicio: true,
+    fechaFin: true,
+    numeroVersion: true,
+  },
+});
+
+console.log('Planificaciones en DB:', planificaciones);
   crearVentana();
 
   app.on('activate', () => {

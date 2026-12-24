@@ -42,13 +42,15 @@ export default function Empleados() {
         numeroVersion ? Number(numeroVersion) : null,
       );
 
-      console.log(resultado);
-
       setHorarioEmpleado(resultado);
     } catch (error) {
       console.error('Error al cargar horarios de los empleados:', error);
     }
   }
+
+  useEffect(() => {
+    obtenerSemanaGuardada(fechaInicio, idEmpleado, version);
+  }, [actualizar, fechaInicio, idEmpleado, version]);
 
   useEffect(() => {
     const hoy = new Date();
@@ -63,10 +65,6 @@ export default function Empleados() {
     setFechaInicio(hoy.toLocaleDateString('en-CA'));
     setManiana(nombreDia);
   }, []);
-
-  useEffect(() => {
-    obtenerSemanaGuardada(fechaInicio, idEmpleado, version);
-  }, [actualizar, fechaInicio, idEmpleado, version]);
 
   const HandleModificar = async (e, id) => {
     setId(id);
@@ -135,6 +133,7 @@ export default function Empleados() {
       dia.horarios.push({
         horarioEntrada: horario.horarioEntrada,
         horarioSalida: horario.horarioSalida,
+        nombreSector: horario.nombreSector,
       });
 
       return dias;
@@ -240,7 +239,7 @@ export default function Empleados() {
                 }}
                 className="text-center"
                 name="version"
-                id="verion"
+                id="version"
               >
                 <option value="Elija Version">Elije una version</option>
                 {horarioEmpleado?.versiones?.length > 0 &&
@@ -280,13 +279,18 @@ export default function Empleados() {
                     className="flex items-baseline gap-6"
                     key={dia.nombreDia}
                   >
-                    <h3 className={`text-primary font-bold ${maniana.toLowerCase() === dia.nombreDia.toLowerCase() ? 'text-4xl' : 'text-2xl' } `}>
+                    <h3
+                      className={`text-primary font-bold ${maniana.toLowerCase() === dia.nombreDia.toLowerCase() ? 'text-4xl' : 'text-2xl'} `}
+                    >
                       {dia.nombreDia}
                     </h3>
 
                     {dia.horarios.map((horario, index) => (
-                      <p className={`${maniana.toLowerCase() === dia.nombreDia.toLowerCase() ? 'text-4xl' : 'text-[20px]' }`} key={index}>
-                        {horario.horarioEntrada} - {horario.horarioSalida}
+                      <p
+                        className={`${maniana.toLowerCase() === dia.nombreDia.toLowerCase() ? 'text-4xl' : 'text-[20px]'}`}
+                        key={index}
+                      >
+                        {horario.horarioEntrada} <span className='text-secondary ' > ( {horario.nombreSector} ) </span>- {horario.horarioSalida} <span className='text-secondary ' > ( {horario.nombreSector} ) </span>
                       </p>
                     ))}
                   </div>

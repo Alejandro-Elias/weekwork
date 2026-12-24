@@ -27,6 +27,27 @@ export async function cargarSeed(prisma) {
     });
   }
 
+  console.log('Verificando sectores...');
+
+  const nombresSectores = [
+    'Caja',
+    'Salón',
+    'Fiambrería',
+  ];
+
+  for (const nombre of nombresSectores) {
+    await prisma.sector.upsert({
+      where: {
+        nombre,
+      },
+      update: {},
+      create: {
+        nombre,
+      },
+    });
+  }
+
   console.log('Seed completado correctamente.');
   console.log('Días de la semana: 7');
+  console.log(`Sectores: ${nombresSectores.length}`);
 }

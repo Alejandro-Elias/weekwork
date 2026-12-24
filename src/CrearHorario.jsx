@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 import { useActualizarStore } from './store/ActualizarStore';
+import { useSectoresStore } from './store/sectores';
 
 export const CrearHorario = () => {
   const [dia, setDia] = useState('');
@@ -8,9 +9,14 @@ export const CrearHorario = () => {
   const [horaEntrada, setHoraEntrada] = useState('');
   const [horaSalida, sethHoraSalida] = useState('');
   const [cantidadEmpleados, setCantidadEmpleados] = useState('');
+  const [sectorId, setSectorId] = useState(0);
+  
 
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
+
+  const sectores = useSectoresStore((state) => state.sectores);
+  const setSectores = useSectoresStore((state) => state.setSectores);
 
   async function cargarDias() {
     try {
@@ -47,6 +53,7 @@ export const CrearHorario = () => {
         horaEntrada: horaEntrada,
         horaSalida: horaSalida,
         cantidadEmpleados: parseInt(cantidadEmpleados, 10),
+        id_sector: parseInt(sectorId, 10),
       });
 
       setDia(0);
@@ -62,7 +69,7 @@ export const CrearHorario = () => {
         showConfirmButton: false,
         timer: 1500,
       });
-      setActualizar(!actualizar)
+      setActualizar(!actualizar);
     } catch (error) {
       console.error('Error al crear empleado:', error);
 
@@ -75,8 +82,8 @@ export const CrearHorario = () => {
 
   return (
     <div className="w-full flex justify-center">
-      <div className="flex w-full px-10 mb-2 flex-col">
-        <div className="flex justify-between px-34 py-2 gap-8">
+      <div className="flex w-full justify-center mb-2 flex-col">
+        <div className="flex w-full justify-between py-2 rounded-xl px-8 ">
           <select
             onChange={(e) => setDia(e.target.value)}
             name="dia"
@@ -96,7 +103,7 @@ export const CrearHorario = () => {
             })}
           </select>
 
-          <div className="flex flex-row w-56 border">
+          <div className="flex flex-row w-56 border border-border rounded-xl  items-center">
             <label className="w-56" htmlFor="cant-emp">
               Cant. Empleados:{' '}
             </label>
@@ -104,10 +111,21 @@ export const CrearHorario = () => {
               id="cant-emp"
               onChange={(e) => setCantidadEmpleados(e.target.value)}
               type="number"
-              className="border border-border bg-panel w-12 h-8"
+              className="border border-border bg-panel w-12 h-full"
               min={1}
               value={cantidadEmpleados}
             />
+          </div>
+
+          <div className="flex flex-row w-56 items-center border border-border  rounded-xl">
+            <select onChange={(e) => {setSectorId(e.target.value)}} name="sectores" id="sectores" className='w-56' >
+              <option value={0}>Todos los sectores</option>
+              {sectores.map((sector) => (
+                <option key={sector.id} value={sector.id}>
+                  {sector.nombre}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

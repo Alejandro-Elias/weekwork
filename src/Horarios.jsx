@@ -5,15 +5,13 @@ import Swal from 'sweetalert2';
 import Tarjeta from './Tarjeta';
 import { useMoverTarjetaStore } from './store/moverTarjetaStore';
 import { crearRegistroSemana } from './utils/crearRegistroSemana';
+import { useDiasStore } from './store/dias';
+import { useSectoresStore } from './store/sectores';
 
 export default function Horarios() {
-  const [idTarjeta, setIdTarjeta] = useState('horario-0');
-  const [empleados, setEmpleados] = useState([]);
-  const [dias, setDias] = useState([]);
   const [fecha, setFecha] = useState('');
   const [fechaFinal, setFechaFinal] = useState('');
-  const [textoTarjeta, setTextoTarjeta] = useState('Arrastre Aqui');
-  const [horariosAsignados, setHorariosAsignados] = useState([]);
+  const [sectorId, setSectorId] = useState(0);
 
   const horarios = useMoverTarjetaStore((state) => state.horarios);
   const cargarHorarios = useMoverTarjetaStore((state) => state.cargarHorarios);
@@ -21,13 +19,19 @@ export default function Horarios() {
   const actualizar = useActualizarStore((state) => state.actualizar);
   const setActualizar = useActualizarStore((state) => state.setActualizar);
 
+  const dias = useDiasStore((state) => state.dias);
+  const setDias = useDiasStore((state) => state.setDias);
+
+  const sectores = useSectoresStore((state) => state.sectores);
+
   useEffect(() => {
-    cargarHorarios();
-  }, [actualizar, cargarHorarios]);
+    cargarHorarios(parseInt(sectorId, 10));
+  }, [actualizar, cargarHorarios, sectorId]);
 
   async function cargarDias() {
     try {
       const resultado = await window.weekwork.obtenerDias();
+
       setDias(resultado);
     } catch (error) {
       console.error('Error al cargar días:', error);
@@ -127,58 +131,67 @@ export default function Horarios() {
   };
 
   const CrearRegistroHorario = async () => {
-  try {
-    const detalles = [];
+    try {
+      const detalles = [];
 
-    dias.forEach((dia, indice) => {
-      const fechaDia = new Date(`${fecha}T00:00:00`);
-      fechaDia.setDate(fechaDia.getDate() + indice);
+      dias.forEach((dia, indice) => {
+        const fechaDia = new Date(`${fecha}T00:00:00`);
+        fechaDia.setDate(fechaDia.getDate() + indice);
 
-      horarios
-        .filter((horario) => horario.idDia === dia.id)
-        .forEach((horario) => {
-          horario.contenedores.forEach((contenedor) => {
-            if (!contenedor.tarjeta) return;
+        horarios
+          .filter((horario) => horario.idDia === dia.id)
+          .forEach((horario) => {
+            horario.contenedores.forEach((contenedor) => {
+              if (!contenedor.tarjeta) return;
 
-            detalles.push({
-              idEmpleado: contenedor.tarjeta.empleado.id,
-              nombreEmpleado: contenedor.tarjeta.empleado.nombre,
-              fecha: fechaDia,
-              nombreDia: dia.nombre,
-              horarioEntrada: horario.horarioEntrada,
-              horarioSalida: horario.horarioSalida,
+              detalles.push({
+                idEmpleado: contenedor.tarjeta.empleado.id,
+                nombreEmpleado: contenedor.tarjeta.empleado.nombre,
+                fecha: fechaDia,
+                nombreDia: dia.nombre,
+                horarioEntrada: horario.horarioEntrada,
+                horarioSalida: horario.horarioSalida,
+                idSector: horario.idSector,
+                nombreSector: horario.sector.nombre,
+              });
             });
           });
-        });
-    });
+      });
 
-    const datos = {
-      fechaInicio: new Date(`${fecha}T00:00:00`),
-      fechaFin: new Date(`${fechaFinal}T00:00:00`),
-      idAdministrador: 1,
-      nombreAdministrador: 'Administrador',
-      detalles,
-    };
+      const datos = {
+        fechaInicio: new Date(`${fecha}T00:00:00`),
+        fechaFin: new Date(`${fechaFinal}T00:00:00`),
+        idAdministrador: 1,
+        nombreAdministrador: 'Administrador',
+        detalles,
+      };
 
-    const resultado = await window.weekwork.guardarSemana(datos);
+      const resultado = await window.weekwork.guardarSemana(datos);
 
-    console.log('Semana guardada:', resultado);
+      console.log('Semana guardada:', resultado);
 
-    Swal.fire({
-      icon: 'success',
-      title: 'Horario guardado',
-      text: `La planificación se guardó correctamente. Versión ${resultado.numeroVersion}.`,
-    });
-  } catch (error) {
-    console.error('Error al guardar la semana:', error);
+      Swal.fire({
+        icon: 'success',
+        title: 'Horario guardado',
+        text: `La planificación se guardó correctamente. Versión ${resultado.numeroVersion}.`,
+        showConfirmButton: false,
+        timer: 1500,
+        background: '#1e293b',
+        color: '#ffffff',
+      });
+    } catch (error) {
+      console.error('Error al guardar la semana:', error);
 
-    Swal.fire({
-      icon: 'error',
-      title: 'Error al guardar',
-      text: error.message,
-    });
-  }
-};
+      Swal.fire({
+        icon: 'error',
+        title: 'Error al guardar',
+        text: error.message,
+        background: '#1e293b',
+        color: '#ffffff',
+        width: '900px',
+      });
+    }
+  };
 
   return (
     <>
@@ -198,6 +211,21 @@ export default function Horarios() {
             className="w-min"
             value={fechaFinal}
           />
+          <select
+            onChange={(e) => {
+              setSectorId(e.target.value);
+            }}
+            name="sectores"
+            id="sectores"
+            className="w-56"
+          >
+            <option value={0}>Todos los sectores</option>
+            {sectores.map((sector) => (
+              <option key={sector.id} value={sector.id}>
+                {sector.nombre}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="flex gap-5">
@@ -218,8 +246,21 @@ export default function Horarios() {
       </div>
 
       <div className="flex flex-col w-full h-[60vh] gap-2 mt-10 ml-6 shrink-0 p-2">
+        <div className="mb-6">
+          {sectorId == 0 ? (
+            <h2 className="text-4xl text-primary">Todos los sectores</h2>
+          ) : (
+            sectores
+              .filter((sector) => sector.id == sectorId)
+              .map((sector) => (
+                <h2 key={sector.id} className="text-4xl text-primary">
+                  {sector.nombre}
+                </h2>
+              ))
+          )}
+        </div>
         <div className="overflow-y-auto overflow-x-hidden scroll-personalizado">
-          {dias.map((dia) => {
+          {dias?.map((dia) => {
             return (
               <div key={dia.id}>
                 <div className="w-full border-b border-border mb-4">

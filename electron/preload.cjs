@@ -16,7 +16,7 @@ contextBridge.exposeInMainWorld('weekwork', {
 
   crearHorarios: (datos) => ipcRenderer.invoke('horarios:crear', datos),
 
-  obtenerHorarios: () => ipcRenderer.invoke('horarios:obtener'),
+  obtenerHorarios: (sectorId) => ipcRenderer.invoke('horarios:obtener', sectorId),
   
   obtenerDias: () => ipcRenderer.invoke('dias:obtener'),
   
@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('weekwork', {
 
   obtenerHorariosEmpleado: (idEmpleado, fecha, numeroVersion) => ipcRenderer.invoke('HorariosEmpleado:obtener', idEmpleado, fecha, numeroVersion),
 
-  obtenerSemanaCompleta: ( fecha, numeroVersion) => ipcRenderer.invoke('semanaCompleta:obtener', fecha, numeroVersion),
+  obtenerSemanaCompleta: ( fecha, numeroVersion, sectorId) => ipcRenderer.invoke('semanaCompleta:obtener', fecha, numeroVersion, sectorId),
+
+  obtenerSectores: () => ipcRenderer.invoke('sectores:obtener'),
 
 });

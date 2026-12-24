@@ -65,6 +65,8 @@ model Horario {
 
   dia          Dia          @relation(fields: [idDia], references: [id], onDelete: Restrict)
   contenedores Contenedor[]
+  idSector     Int          @map("id_sector")
+  sector       Sector       @relation(fields: [idSector], references: [id])
 
   @@index([idDia])
   @@map("horarios")
@@ -109,11 +111,21 @@ model DetallePlanificacion {
   nombreDia       String   @map("nombre_dia")
   horarioEntrada  String   @map("horario_entrada")
   horarioSalida   String   @map("horario_salida")
+  idSector        Int      @map("id_sector")
+  nombreSector    String   @map("nombre_sector")
 
   planificacion Planificacion @relation(fields: [idPlanificacion], references: [id], onDelete: Cascade)
 
-  @@index([idEmpleado])
   @@unique([idPlanificacion, nombreEmpleado, fecha, horarioEntrada, horarioSalida])
+  @@index([idEmpleado])
   @@index([idPlanificacion])
   @@map("detalle_planificacion")
+}
+
+model Sector {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  horarios Horario[]
+
+  @@map("sectores")
 }

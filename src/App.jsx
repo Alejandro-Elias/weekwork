@@ -14,6 +14,9 @@ import { CrearHorario } from './CrearHorario';
 import { DragDropProvider } from '@dnd-kit/react';
 import { useMoverTarjetaStore } from './store/moverTarjetaStore';
 import { Feedback } from '@dnd-kit/dom';
+import { Semana } from './Semana';
+import { useDiasStore } from './store/dias';
+import { useSectoresStore } from './store/sectores';
 
 const MySwal = withReactContent(Swal);
 
@@ -23,6 +26,7 @@ export default function Home() {
   const [cantidadContenedores, setCantidadContenedores] = useState(0);
   const [contenedoresAsignados, setContenedoresAsignados] = useState(0);
   const [cantidadTarjetas, setCantidadTarjetas] = useState(0);
+  const [diaSeleccionado, setDiaSeleccionado] = useState('Todos');
 
   const tarjetas = useMoverTarjetaStore((state) => state.tarjetas);
   const cargarTarjetas = useMoverTarjetaStore((state) => state.cargarTarjetas);
@@ -33,8 +37,11 @@ export default function Home() {
   const empleados = useEmpleadosStore((state) => state.empleados);
   const setEmpleados = useEmpleadosStore((state) => state.setEmpleados);
 
-  const idEmpleado = useEmpleadoIdStore((state) => state.idEmpleado);
+  const dias = useDiasStore((state) => state.dias);
+
   const setIdEmpleado = useEmpleadoIdStore((state) => state.setIdEmpleado);
+
+  const setSectores = useSectoresStore((state) => state.setSectores);
 
   async function contarTarjetas() {
     try {
@@ -45,6 +52,20 @@ export default function Home() {
       console.error('Error al cargar contar contenedores', error);
     }
   }
+
+    async function cargarSectores() {
+      try {
+        const resultado = await window.weekwork.obtenerSectores();
+  
+        setSectores(resultado);
+      } catch (error) {
+        console.error('Error al cargar los Sectores:', error);
+      }
+    }
+  
+    useEffect(() => {
+      cargarSectores();
+    }, []);
 
   useEffect(() => {
     contarTarjetas();
@@ -87,7 +108,7 @@ export default function Home() {
       console.error('Error al cargar empleados:', error);
     }
   }
-  
+
   useEffect(() => {
     cargarEmpleados();
   }, [actualizar]);
@@ -171,15 +192,21 @@ export default function Home() {
 
         <div className="flex flex-col items-center">
           <BotonesMenu
+            nombre="Horarios"
+            configuracion={configuracion}
+            icono="fa-clock"
+            setConfiguracion={setConfiguracion}
+          />
+          <BotonesMenu
             nombre="Empleados"
             configuracion={configuracion}
             icono="fa-user-group"
             setConfiguracion={setConfiguracion}
           />
           <BotonesMenu
-            nombre="Horarios"
+            nombre="Semana"
             configuracion={configuracion}
-            icono="fa-clock"
+            icono="fa-calendar-days"
             setConfiguracion={setConfiguracion}
           />
         </div>
@@ -357,6 +384,41 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
+                
+              
+              
+              ) : configuracion === 'Semana' ? (
+                  <div>
+                    <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
+                      <FontAwesomeIcon
+                        className="text-primary mb-1"
+                        size="3x"
+                        icon="fa-solid fa-calendar-days"
+                      />
+                      <h2 className="text-2xl text-center">Semana Completa</h2>
+                    </div>
+                    <div className="flex flex-col items-center mt-6 gap-2">
+                      <button
+                        onClick={() => {
+                          setDiaSeleccionado('Todos');
+                        }}
+                        className="p-2 border border-border bg-primary w-40 rounded-2xl text-panel font-bold mb-4 "
+                      >
+                        Todos
+                      </button>
+                      {dias.map((dia) => (
+                        <button
+                          onClick={() => {
+                            setDiaSeleccionado(dia.nombre);
+                          }}
+                          className="p-2 border border-border w-40 bg-secondary rounded-2xl text-panel font-bold "
+                          key={dia.id}
+                        >
+                          {dia.nombre}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 ) : null}
               </div>
             </div>
@@ -366,6 +428,8 @@ export default function Home() {
                   <Empleados />
                 ) : configuracion === 'Horarios' ? (
                   <Horarios />
+                ) : configuracion === 'Semana' ? (
+                  <Semana diaSeleccionado={diaSeleccionado} />
                 ) : null}
               </div>
             </div>
