@@ -17,10 +17,80 @@ import { Feedback } from '@dnd-kit/dom';
 import { Semana } from './Semana';
 import { useDiasStore } from './store/dias';
 import { useSectoresStore } from './store/sectores';
+import { crearPass } from '../controllers/administradoresController';
 
 const MySwal = withReactContent(Swal);
 
 export default function Home() {
+  const [autenticado, setAutenticado] = useState(false);
+
+  crearPass()
+
+  useEffect(() => {
+    let componenteActivo = true;
+
+    async function mostrarLogin() {
+      const resultado = await Swal.fire({
+        title: 'Iniciar sesión',
+        html: `
+          <input id="password" type="password"
+            class="swal2-input" placeholder="Contraseña">
+        `,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        showCloseButton: true,
+        showCancelButton: false,
+        confirmButtonText: 'Ingresar',
+
+        preConfirm: async () => {
+          const password = document.getElementById('password').value;
+
+          try {
+            const respuesta = await window.weekwork.iniciarSesion({
+              password,
+            });
+
+            if (!respuesta.ok) {
+              Swal.showValidationMessage(respuesta.mensaje);
+              return false;
+            }
+
+            return respuesta.administrador;
+          } catch (error) {
+            Swal.showValidationMessage('No se pudo validar la contraseña.');
+            return false;
+          }
+        },
+      });
+
+      if (resultado.isDismissed) {
+        await window.weekwork.cerrarAplicacion();
+        return;
+      }
+
+      if (resultado.isConfirmed && componenteActivo) {
+        setAutenticado(true);
+      }
+    }
+
+    const temporizador = setTimeout(() => {
+      mostrarLogin();
+    }, 0);
+
+    return () => {
+      componenteActivo = false;
+      clearTimeout(temporizador);
+    };
+  }, []);
+
+  if (!autenticado) {
+    return null;
+  }
+
+  return <Aplicacion />;
+}
+
+function Aplicacion() {
   const [configuracion, setConfiguracion] = useState('Horarios');
   const [empleadosAgrupados, setEmpleadosAgrupados] = useState([]);
   const [cantidadContenedores, setCantidadContenedores] = useState(0);
@@ -43,6 +113,47 @@ export default function Home() {
 
   const setSectores = useSectoresStore((state) => state.setSectores);
 
+  async function mostrarLogin() {
+    const resultado = await Swal.fire({
+      title: 'Iniciar sesión',
+      html: `
+      <input id="password" type="password"
+        class="swal2-input" placeholder="Contraseña">
+    `,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showCloseButton: true,
+      showCancelButton: false,
+      confirmButtonText: 'Ingresar',
+
+      preConfirm: async () => {
+        const password = document.getElementById('password').value;
+
+        const respuesta = await window.weekwork.iniciarSesion({
+          password,
+        });
+
+        if (!respuesta.ok) {
+          Swal.showValidationMessage(respuesta.mensaje);
+          return false;
+        }
+
+        return respuesta.administrador;
+      },
+    });
+
+    if (resultado.isDismissed) {
+      window.weekwork.cerrarAplicacion();
+      return;
+    }
+
+    if (resultado.isConfirmed) {
+      const administrador = resultado.value;
+
+      // Acá continúa el acceso a la aplicación.
+    }
+  }
+
   async function contarTarjetas() {
     try {
       const resultado = await window.weekwork.obtenerCantidadtarjetas();
@@ -53,19 +164,19 @@ export default function Home() {
     }
   }
 
-    async function cargarSectores() {
-      try {
-        const resultado = await window.weekwork.obtenerSectores();
-  
-        setSectores(resultado);
-      } catch (error) {
-        console.error('Error al cargar los Sectores:', error);
-      }
+  async function cargarSectores() {
+    try {
+      const resultado = await window.weekwork.obtenerSectores();
+
+      setSectores(resultado);
+    } catch (error) {
+      console.error('Error al cargar los Sectores:', error);
     }
-  
-    useEffect(() => {
-      cargarSectores();
-    }, []);
+  }
+
+  useEffect(() => {
+    cargarSectores();
+  }, []);
 
   useEffect(() => {
     contarTarjetas();
@@ -384,10 +495,7 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
-                
-              
-              
-              ) : configuracion === 'Semana' ? (
+                ) : configuracion === 'Semana' ? (
                   <div>
                     <div className="flex flex-col items-center pb-4 border-b border-border shrink-0">
                       <FontAwesomeIcon

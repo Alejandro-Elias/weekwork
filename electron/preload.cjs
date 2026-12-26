@@ -4,6 +4,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('weekwork', {
   obtenerVersion: () => ipcRenderer.invoke('app:version'),
 
+  cerrarAplicacion: () => ipcRenderer.invoke('app:cerrar'),
+
+  iniciarSesion: (password) => ipcRenderer.invoke('sesion:iniciar', password),
+
   obtenerEmpleados: () => ipcRenderer.invoke('empleados:obtener'),
 
   crearEmpleado: (datos) => ipcRenderer.invoke('empleados:crear', datos),

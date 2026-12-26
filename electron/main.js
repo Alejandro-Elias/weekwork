@@ -10,11 +10,33 @@ import {
   modificarEmpleado,
   borrarEmpleado,
 } from './../controllers/empleadosControllers.js';
-import { borrarHorario, crearHorarios, obtenerHorarios } from './../controllers/horariosControllers.js';
-import { obtenerDias } from './../controllers/diasControllers.js'
-import { contarContenedores, contarContenedoresAsignados, moverTarjeta, obtenerCantidadTarjetas, obtenerTarjetas, quitarAsignaciones } from '../controllers/dragAndDropController.js';
-import { guardarSemana, obtenerHorariosEmpleado, obtenerSemanaCompleta } from '../controllers/registroController.js';
+import {
+  borrarHorario,
+  crearHorarios,
+  obtenerHorarios,
+} from './../controllers/horariosControllers.js';
+import { obtenerDias } from './../controllers/diasControllers.js';
+import {
+  contarContenedores,
+  contarContenedoresAsignados,
+  moverTarjeta,
+  obtenerCantidadTarjetas,
+  obtenerTarjetas,
+  quitarAsignaciones,
+} from '../controllers/dragAndDropController.js';
+import {
+  guardarSemana,
+  obtenerHorariosEmpleado,
+  obtenerSemanaCompleta,
+} from '../controllers/registroController.js';
 import { obtenerSectores } from '../controllers/sectoresController.js';
+import {
+  inicializarAdministrador,
+  iniciarSesion,
+  crearAdministrador,
+} from '../controllers/administradoresController.js';
+
+let sesionActual = null;
 
 const adapter = new PrismaBetterSqlite3({
   url: 'file:./database/gestion_horarios.db',
@@ -47,7 +69,6 @@ function crearVentana() {
     },
   });
 
-  //ventana.removeMenu();
   ventana.maximize();
 
   ventana.once('ready-to-show', () => {
@@ -87,16 +108,38 @@ function crearLoading() {
 }
 
 //await prisma.$transaction([
-  //prisma.horarios_empleados.deleteMany(),
-  //prisma.empleados_tarjetas.deleteMany(),
-  //prisma.contenedores.deleteMany(),
-  //prisma.tarjetas.deleteMany(),
-  //prisma.horarios.deleteMany(),
-  //prisma.empleados.deleteMany(),
+//prisma.horarios_empleados.deleteMany(),
+//prisma.empleados_tarjetas.deleteMany(),
+//prisma.contenedores.deleteMany(),
+//prisma.tarjetas.deleteMany(),
+//prisma.horarios.deleteMany(),
+//prisma.empleados.deleteMany(),
 //]);
 
 app.whenReady().then(async () => {
   ipcMain.handle('app:version', () => app.getVersion());
+
+  ipcMain.handle('app:cerrar', () => {
+    app.quit();
+  });
+
+  ipcMain.handle('sesion:iniciar', async (event, datos) => {
+  try {
+    const administrador = await iniciarSesion(prisma, datos);
+
+    sesionActual = administrador;
+
+    return {
+      ok: true,
+      administrador,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      mensaje: error.message || 'Error al iniciar sesión.',
+    };
+  }
+});
 
   ipcMain.handle('empleados:obtener', async () => {
     return await obtenerEmpleados(prisma);
@@ -162,13 +205,29 @@ app.whenReady().then(async () => {
     return await guardarSemana(prisma, datos);
   });
 
-  ipcMain.handle('HorariosEmpleado:obtener', async (event, idEmpleado, fecha, numeroVersion) => {
-    return await obtenerHorariosEmpleado(prisma, idEmpleado, fecha, numeroVersion);
-  });
+  ipcMain.handle(
+    'HorariosEmpleado:obtener',
+    async (event, idEmpleado, fecha, numeroVersion) => {
+      return await obtenerHorariosEmpleado(
+        prisma,
+        idEmpleado,
+        fecha,
+        numeroVersion,
+      );
+    },
+  );
 
-  ipcMain.handle('semanaCompleta:obtener', async (event, fecha, numeroVersion, sectorId) => {
-    return await obtenerSemanaCompleta(prisma, fecha, numeroVersion, sectorId);
-  });
+  ipcMain.handle(
+    'semanaCompleta:obtener',
+    async (event, fecha, numeroVersion, sectorId) => {
+      return await obtenerSemanaCompleta(
+        prisma,
+        fecha,
+        numeroVersion,
+        sectorId,
+      );
+    },
+  );
 
   if (process.argv.includes('--seed')) {
     try {
@@ -186,16 +245,7 @@ app.whenReady().then(async () => {
   await crearLoading();
   await new Promise((resolve) => setTimeout(resolve, 1000));
   await prisma.$connect();
-  const planificaciones = await prisma.planificacion.findMany({
-  select: {
-    id: true,
-    fechaInicio: true,
-    fechaFin: true,
-    numeroVersion: true,
-  },
-});
-
-console.log('Planificaciones en DB:', planificaciones);
+  await inicializarAdministrador(prisma);
   crearVentana();
 
   app.on('activate', () => {
